@@ -18,8 +18,12 @@
   --band-top: rgba(112, 146, 178, 0.2);
   --band-mid: rgba(186, 178, 164, 0.08);
 
-  /* 零外链原生字体栈 */
-  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  /* 朱砂红印章色与青铜指针色 */
+  --vermilion: #c1493b;
+  --bronze: #7a5333;
+
+  /* 零外链原生字体栈（高对比度衬线优先） */
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif, "Microsoft YaHei";
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
@@ -166,19 +170,58 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
-  padding: 18px 0 12px;
+  gap: 20px;
+  padding: 12px 0 8px;
 }
 
 .cover-plate {
-  margin: 0;
+  margin: 0 auto;
   width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
-.cover-sundial-svg {
+.compass-stage {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line-strong);
+  background-color: var(--plate-bg);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(24, 24, 23, 0.05);
+}
+
+.compass-stage--cover {
+  width: min(252px, 66vw);
+}
+
+.compass-stage--sm {
+  width: 102px;
+  height: 102px;
+}
+
+.compass-img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.compass-needle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: rotate(var(--needle-deg, 66deg));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.compass-needle-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1.5px rgba(24, 24, 23, 0.22));
 }
 
 .cover-copy {
@@ -190,17 +233,17 @@ body {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.24em;
   color: var(--accent);
 }
 
 .cover-title {
   margin: 0 0 12px;
   font-family: var(--font-serif);
-  font-size: 36px;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
   color: var(--ink);
 }
 
@@ -362,14 +405,8 @@ body {
 }
 
 .dial-widget {
-  width: 108px;
+  width: 102px;
   flex-shrink: 0;
-}
-
-.dial-svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 .metrics-strip {
@@ -455,23 +492,43 @@ body {
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  background-color: transparent;
-  border: 1px solid var(--line-strong);
+  background-color: var(--paper-soft);
+  border: 1px solid rgba(24, 24, 23, 0.22);
   border-radius: var(--radius-xs);
   color: var(--ink-secondary);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease, color 0.2s ease;
+}
+
+/* 4 场景莫兰迪纸感底色 */
+.scenario-ddl {
+  background-color: #e5e9f0;
+}
+
+.scenario-study {
+  background-color: #ecebe7;
+}
+
+.scenario-dopamine {
+  background-color: #f5efe0;
+}
+
+.scenario-breeze {
+  background-color: #eaece6;
 }
 
 .scenario-btn:hover {
-  background-color: var(--paper-soft);
+  border-color: rgba(24, 24, 23, 0.55);
 }
 
 .scenario-btn.is-selected {
-  background-color: var(--accent-soft);
-  border-color: var(--accent);
+  border: 1.5px solid var(--ink);
   color: var(--ink);
+  box-shadow:
+    inset 0 2px 5px rgba(24, 24, 23, 0.11),
+    inset 0 1px 1px rgba(24, 24, 23, 0.07);
+  transform: translateY(0.5px);
 }
 
 .scenario-top-row {
@@ -484,37 +541,36 @@ body {
 .scenario-index {
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 400;
   letter-spacing: 0.14em;
   color: var(--ink-muted);
 }
 
 .scenario-btn.is-selected .scenario-index {
-  color: var(--accent);
+  color: var(--ink);
 }
 
-.scenario-dot {
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+.scenario-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted);
+  transition: color 0.2s ease;
 }
 
-.scenario-btn.is-selected .scenario-dot {
-  background-color: var(--accent);
-  border-color: var(--accent);
+.scenario-btn.is-selected .scenario-icon {
+  color: var(--ink);
 }
 
 .scenario-name {
   font-family: var(--font-serif);
   font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 /* 印刷标尺滑块区 */
 .ruler-panel {
-  padding: 14px 16px;
+  padding: 13px 16px 12px;
   background-color: var(--paper-soft);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-xs);
@@ -544,27 +600,26 @@ body {
   transform: translateY(-50%);
   display: flex;
   justify-content: space-between;
+  align-items: center;
   pointer-events: none;
 }
 
 .slider-ticks span {
   width: 1px;
-  height: 8px;
-  background-color: var(--line-strong);
+  height: 7px;
+  background-color: rgba(24, 24, 23, 0.24);
 }
 
-.slider-ticks span:nth-child(1),
-.slider-ticks span:nth-child(6),
-.slider-ticks span:nth-child(11) {
-  height: 14px;
-  background-color: var(--ink-muted);
+.slider-ticks span.tick-major {
+  height: 15px;
+  background-color: rgba(24, 24, 23, 0.62);
 }
 
 .slider-rail {
   position: relative;
   width: 100%;
-  height: 2px;
-  background-color: var(--line-strong);
+  height: 1.5px;
+  background-color: rgba(24, 24, 23, 0.26);
   pointer-events: none;
 }
 
@@ -574,7 +629,7 @@ body {
   top: 0;
   bottom: 0;
   width: 55%;
-  background-color: var(--accent);
+  background-color: var(--ink);
 }
 
 .weather-slider {
@@ -594,29 +649,46 @@ body {
   appearance: none;
   width: 14px;
   height: 22px;
-  background-color: var(--ink);
-  border: 2px solid var(--paper);
-  border-radius: 1px;
-  box-shadow: 0 0 0 1px var(--ink);
+  background: linear-gradient(180deg, #4b3d30 0%, #26211c 52%, #3a3026 100%);
+  border: 1px solid #181817;
+  border-radius: 1.5px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 232, 0.42),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.45),
+    0 1.5px 4px rgba(24, 24, 23, 0.28);
   cursor: pointer;
 }
 
 .weather-slider::-moz-range-thumb {
   width: 14px;
   height: 22px;
-  background-color: var(--ink);
-  border: 2px solid var(--paper);
-  border-radius: 1px;
-  box-shadow: 0 0 0 1px var(--ink);
+  background: linear-gradient(180deg, #4b3d30 0%, #26211c 52%, #3a3026 100%);
+  border: 1px solid #181817;
+  border-radius: 1.5px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 232, 0.42),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.45),
+    0 1.5px 4px rgba(24, 24, 23, 0.28);
   cursor: pointer;
+}
+
+.slider-percent-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .slider-scale {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 11px;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
 }
 
 /* Step 3: 表单页 */
@@ -837,12 +909,35 @@ body {
   height: 46px;
 }
 
+.colophon-row {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
 .colophon-text {
-  margin: 4px 0 0;
+  margin: 0;
   text-align: center;
   font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--ink-muted);
+}
+
+.vermilion-seal {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  opacity: 0.92;
+  transform: rotate(-3deg);
+}
+
+.seal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* 提示条 */
@@ -897,12 +992,16 @@ body {
   }
 
   .cover-body {
-    gap: 14px;
-    padding: 10px 0 8px;
+    gap: 12px;
+    padding: 8px 0 6px;
+  }
+
+  .compass-stage--cover {
+    width: 196px;
   }
 
   .cover-title {
-    font-size: 30px;
+    font-size: 33px;
   }
 
   .step-body {
