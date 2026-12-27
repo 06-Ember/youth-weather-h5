@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+node_modules/
+.vscode/
+.DS_Store
+.env
+*.key
+*cookie*
+*secret*
+*.mp4
+*.zip
+*.7z
+*.rar
+*.parquet
+*.db
