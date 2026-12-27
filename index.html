@@ -3,64 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1321" />
+  <meta name="theme-color" content="#f1efea" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>青年情绪气象台 · SIT 人文学院</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-stage">
-    <!-- PC 端氛围背板 -->
-    <div class="desktop-ambient" aria-hidden="true"></div>
+  <!-- 纸张微噪点 SVG 滤镜（零外链内联） -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <filter id="paperGrainFilter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </svg>
 
-    <main class="phone-shell" id="phoneShell">
-      <!-- 动态光影背景层 -->
-      <div class="atmosphere-bg" aria-hidden="true">
-        <div class="aurora-orb orb-1"></div>
-        <div class="aurora-orb orb-2"></div>
-        <div class="aurora-orb orb-3"></div>
-        <canvas id="ambientCanvas" class="ambient-canvas"></canvas>
-        <div class="atmosphere-vignette"></div>
-      </div>
+  <div class="editorial-stage">
+    <main class="magazine-sheet" id="magazineSheet">
+      <!-- 顶部克制印刷光影色带（随场景与滑块平滑变色温，不染透整页） -->
+      <div class="tint-band" aria-hidden="true"></div>
+      <!-- 纸张颗粒纹理层 -->
+      <div class="paper-grain" aria-hidden="true"></div>
 
-      <!-- Step 1: 开屏观测 -->
+      <!-- Step 1: 开屏封面 -->
       <section class="step-panel is-active" id="step1" data-step="1" aria-label="开屏观测">
-        <header class="top-meta">
-          <span class="station-tag">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            SIT · OBSERVATORY
-          </span>
-          <span class="serial-code" id="serialCode">NO. 2026·1228</span>
+        <header class="masthead">
+          <span class="masthead-brand">SIT · 青年情绪气象台</span>
+          <span class="masthead-serial" id="serialCode">NO. 2026·1228</span>
         </header>
 
-        <div class="hero-center">
-          <div class="orbit-emblem" aria-hidden="true">
-            <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="90" cy="90" r="82" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 6" class="orbit-spin-slow" />
-              <circle cx="90" cy="90" r="62" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
-              <circle cx="90" cy="90" r="38" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="20 10" class="orbit-spin-rev" />
-              <circle cx="90" cy="90" r="10" fill="currentColor" fill-opacity="0.9" />
-              <circle cx="90" cy="28" r="3.5" fill="currentColor" fill-opacity="0.85" />
-              <line x1="90" y1="0" x2="90" y2="14" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
-              <line x1="90" y1="166" x2="90" y2="180" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
-              <line x1="0" y1="90" x2="14" y2="90" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
-              <line x1="166" y1="90" x2="180" y2="90" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
+        <div class="cover-body">
+          <!-- 杂志封面抽象几何日晷版画 -->
+          <figure class="cover-plate" aria-hidden="true">
+            <svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg" class="cover-sundial-svg">
+              <!-- 背景柔和印刷色块 -->
+              <rect x="0.5" y="0.5" width="319" height="189" fill="var(--plate-bg)" stroke="var(--line-strong)" stroke-width="1" />
+              <circle cx="160" cy="112" r="56" fill="var(--wash-primary)" />
+              <circle cx="196" cy="84" r="34" fill="var(--wash-secondary)" />
+              <!-- 地平线与经纬细线 -->
+              <line x1="20" y1="138" x2="300" y2="138" stroke="var(--ink)" stroke-opacity="0.32" stroke-width="1" />
+              <line x1="160" y1="20" x2="160" y2="168" stroke="var(--ink)" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="2 4" />
+              <!-- 日晷刻度半弧 -->
+              <path d="M 76 138 A 84 84 0 0 1 244 138" stroke="var(--ink)" stroke-opacity="0.52" stroke-width="1" />
+              <path d="M 102 138 A 58 58 0 0 1 218 138" stroke="var(--ink)" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 5" />
+              <!-- 刻度短线 -->
+              <line x1="160" y1="48" x2="160" y2="58" stroke="var(--ink)" stroke-width="1.2" />
+              <line x1="99" y1="77" x2="106" y2="84" stroke="var(--ink)" stroke-opacity="0.6" stroke-width="1" />
+              <line x1="221" y1="77" x2="214" y2="84" stroke="var(--ink)" stroke-opacity="0.6" stroke-width="1" />
+              <line x1="72" y1="138" x2="82" y2="138" stroke="var(--ink)" stroke-opacity="0.6" stroke-width="1" />
+              <line x1="238" y1="138" x2="248" y2="138" stroke="var(--ink)" stroke-opacity="0.6" stroke-width="1" />
+              <!-- 日影指针（动态跟随色温） -->
+              <line x1="160" y1="138" x2="206" y2="74" stroke="var(--accent)" stroke-width="1.6" />
+              <circle cx="206" cy="74" r="3.5" fill="var(--accent)" />
+              <circle cx="160" cy="138" r="3" fill="var(--ink)" />
+              <!-- 版画角标 -->
+              <text x="16" y="24" fill="var(--ink-muted)" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="1.4">DAILY OBSERVATION</text>
+              <text x="304" y="176" text-anchor="end" fill="var(--ink-muted)" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="1">31.14°N · 121.43°E</text>
             </svg>
+          </figure>
+
+          <div class="cover-copy">
+            <p class="issue-kicker">CAMPUS MOOD JOURNAL · ISSUE 01</p>
+            <h1 class="cover-title">青年情绪气象台</h1>
+            <p class="cover-subtitle">记下今天的心情晴雨，留一张给自己看。</p>
           </div>
 
-          <p class="hero-kicker">YOUTH MOOD METEOROLOGY</p>
-          <h1 class="hero-title">青年情绪气象台</h1>
-          <p class="hero-subtitle">每一阵微风与低气压，都值得被温柔记录</p>
-
-          <div class="date-pill" id="todayDateDisplay">2026年12月28日 · 星期一</div>
+          <div class="cover-meta-strip">
+            <span class="meta-cell-label">观测日期</span>
+            <span class="meta-cell-value" id="todayDateDisplay">2026年12月28日 · 星期一</span>
+          </div>
         </div>
 
         <footer class="step-footer">
           <button type="button" class="btn-primary" id="startObserveBtn">
             <span>开始今日观测</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
           <p class="colophon-text">上海应用技术大学 · 人文学院</p>
@@ -70,9 +88,9 @@
       <!-- Step 2: 情绪调频 -->
       <section class="step-panel" id="step2" data-step="2" aria-label="情绪调频">
         <header class="nav-header">
-          <button type="button" class="icon-btn" data-goto="1" aria-label="返回开屏">
+          <button type="button" class="icon-btn" data-goto="1" aria-label="返回封面">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
           <div class="nav-title-group">
@@ -83,29 +101,48 @@
         </header>
 
         <div class="step-body">
-          <!-- 实时气象读数卡片 -->
-          <div class="glass-card telemetry-card">
-            <div class="telemetry-top">
-              <div>
-                <span class="weather-badge" id="weatherRegimeBadge">微晴回暖</span>
-                <h3 class="weather-headline" id="weatherHeadline">云隙微光</h3>
+          <!-- 气象台账观测区（杂志三线分栏 + 实时抽象日晷/气压标尺 SVG） -->
+          <div class="telemetry-ledger">
+            <div class="telemetry-main">
+              <div class="telemetry-text">
+                <span class="regime-stamp" id="weatherRegimeBadge">渐转多云</span>
+                <h3 class="weather-headline" id="weatherHeadline">云缝透亮</h3>
+                <p class="weather-sub-meta">
+                  <span id="coordText">31.14°N · 121.43°E</span>
+                  <span class="meta-sep" aria-hidden="true">/</span>
+                  <span id="freqText">468 Hz</span>
+                </p>
               </div>
-              <div class="coord-block">
-                <span class="coord-label" id="coordText">31.14°N · 121.43°E</span>
-                <span class="freq-label" id="freqText">468 Hz</span>
+
+              <!-- 动态抽象日晷与气压标尺 SVG -->
+              <div class="dial-widget" aria-hidden="true">
+                <svg viewBox="0 0 108 92" fill="none" xmlns="http://www.w3.org/2000/svg" class="dial-svg">
+                  <circle cx="54" cy="64" r="36" fill="var(--wash-primary)" />
+                  <path d="M 14 64 A 40 40 0 0 1 94 64" stroke="var(--ink)" stroke-opacity="0.28" stroke-width="1" />
+                  <path d="M 24 64 A 30 30 0 0 1 84 64" stroke="var(--ink)" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="2 3" />
+                  <path id="dialArcFill" d="M 14 64 A 40 40 0 0 1 54 24" stroke="var(--accent)" stroke-width="2" />
+                  <line x1="10" y1="64" x2="98" y2="64" stroke="var(--ink)" stroke-opacity="0.4" stroke-width="1" />
+                  <!-- 联动指针 -->
+                  <line id="dialNeedle" x1="54" y1="64" x2="54" y2="28" stroke="var(--ink)" stroke-width="1.5" />
+                  <circle id="dialSunDot" cx="54" cy="28" r="3.5" fill="var(--accent)" />
+                  <circle cx="54" cy="64" r="2.5" fill="var(--ink)" />
+                  <!-- 底部气压微标尺 -->
+                  <line x1="14" y1="78" x2="94" y2="78" stroke="var(--ink)" stroke-opacity="0.22" stroke-width="1" />
+                  <line id="baroTick" x1="58" y1="73" x2="58" y2="83" stroke="var(--accent)" stroke-width="2" />
+                </svg>
               </div>
             </div>
 
-            <div class="metrics-grid">
-              <div class="metric-item">
+            <div class="metrics-strip">
+              <div class="metric-cell">
                 <span class="metric-name">气压</span>
                 <strong class="metric-value" id="metricPressure">1012 <small>hPa</small></strong>
               </div>
-              <div class="metric-item">
+              <div class="metric-cell">
                 <span class="metric-name">能见度</span>
                 <strong class="metric-value" id="metricVisibility">13.8 <small>km</small></strong>
               </div>
-              <div class="metric-item">
+              <div class="metric-cell">
                 <span class="metric-name">晴空指数</span>
                 <strong class="metric-value" id="metricClarity">58 <small>%</small></strong>
               </div>
@@ -115,58 +152,56 @@
           <!-- 4 个校园生活场景 -->
           <div class="section-block">
             <div class="section-label-row">
-              <span class="section-label">选择此刻场景</span>
-              <span class="section-hint" id="scenarioHint">节奏紧凑 · 专注推进</span>
+              <span class="section-label">此刻场景</span>
+              <span class="section-hint" id="scenarioHint">截止前 · 埋头推进</span>
             </div>
             <div class="scenario-grid" id="scenarioGrid" role="radiogroup" aria-label="校园生活场景">
               <button type="button" class="scenario-btn is-selected" data-scenario="ddl" role="radio" aria-checked="true">
-                <span class="scenario-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="13" r="7.5" stroke="currentColor" stroke-width="1.6" />
-                    <path d="M12 9V13L14.8 14.8M9.5 3.5H14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
+                <span class="scenario-top-row">
+                  <span class="scenario-index">01</span>
+                  <span class="scenario-dot" aria-hidden="true"></span>
                 </span>
-                <span class="scenario-name">DDL 冲刺</span>
+                <span class="scenario-name">赶工冲刺</span>
               </button>
 
               <button type="button" class="scenario-btn" data-scenario="study" role="radio" aria-checked="false">
-                <span class="scenario-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M18.5 14.8A7 7 0 0 1 9.2 5.5A7.2 7.2 0 1 0 18.5 14.8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
+                <span class="scenario-top-row">
+                  <span class="scenario-index">02</span>
+                  <span class="scenario-dot" aria-hidden="true"></span>
                 </span>
                 <span class="scenario-name">深夜自习</span>
               </button>
 
               <button type="button" class="scenario-btn" data-scenario="dopamine" role="radio" aria-checked="false">
-                <span class="scenario-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
-                    <path d="M12 3.5V5.5M12 18.5V20.5M3.5 12H5.5M18.5 12H20.5M6 6L7.4 7.4M16.6 16.6L18 18M18 6L16.6 7.4M7.4 16.6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                  </svg>
+                <span class="scenario-top-row">
+                  <span class="scenario-index">03</span>
+                  <span class="scenario-dot" aria-hidden="true"></span>
                 </span>
-                <span class="scenario-name">多巴胺充能</span>
+                <span class="scenario-name">状态在线</span>
               </button>
 
               <button type="button" class="scenario-btn" data-scenario="breeze" role="radio" aria-checked="false">
-                <span class="scenario-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M4 9.5H15.5C17.2 9.5 18.5 8.2 18.5 6.8C18.5 5.4 17.3 4.5 16 4.5C14.8 4.5 13.8 5.3 13.6 6.3M4 13.5H18.5C19.9 13.5 21 14.6 21 16C21 17.4 19.9 18.5 18.5 18.5C17.2 18.5 16.2 17.6 16 16.5M4 17.5H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                  </svg>
+                <span class="scenario-top-row">
+                  <span class="scenario-index">04</span>
+                  <span class="scenario-dot" aria-hidden="true"></span>
                 </span>
-                <span class="scenario-name">微风放空</span>
+                <span class="scenario-name">出门透气</span>
               </button>
             </div>
           </div>
 
-          <!-- 连续气象滑块 -->
-          <div class="glass-card slider-card">
+          <!-- 印刷气压标尺滑块 -->
+          <div class="ruler-panel">
             <div class="section-label-row">
-              <span class="section-label">情绪晴雨调频</span>
+              <span class="section-label">晴雨刻度</span>
               <span class="slider-readout" id="sliderValueText">55%</span>
             </div>
 
             <div class="slider-track-wrap" id="sliderWrap">
+              <div class="slider-ticks" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
               <div class="slider-rail" aria-hidden="true">
                 <div class="slider-fill" id="sliderFill"></div>
               </div>
@@ -178,52 +213,52 @@
                 max="100"
                 step="1"
                 value="55"
-                aria-label="情绪晴雨调频滑块"
+                aria-label="晴雨刻度调频滑块"
               />
             </div>
 
             <div class="slider-scale" aria-hidden="true">
-              <span>低气压薄雾</span>
-              <span>微晴回暖</span>
-              <span>高能晴空</span>
+              <span>低气压</span>
+              <span>渐转多云</span>
+              <span>晴朗</span>
             </div>
           </div>
         </div>
 
         <footer class="step-footer">
           <button type="button" class="btn-primary" data-goto="3">
-            <span>刻录此刻寄语</span>
+            <span>写下今日短句</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
         </footer>
       </section>
 
-      <!-- Step 3: 刻录寄语 -->
-      <section class="step-panel" id="step3" data-step="3" aria-label="刻录寄语">
+      <!-- Step 3: 写下短句 -->
+      <section class="step-panel" id="step3" data-step="3" aria-label="写下短句">
         <header class="nav-header">
           <button type="button" class="icon-btn" data-goto="2" aria-label="返回情绪调频">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
           <div class="nav-title-group">
             <span class="nav-step">03 / 04</span>
-            <h2 class="nav-title">刻录寄语</h2>
+            <h2 class="nav-title">观测附言</h2>
           </div>
           <span class="nav-spacer" aria-hidden="true"></span>
         </header>
 
         <div class="step-body">
-          <div class="mood-summary-pill" id="step3SummaryPill">
-            <span class="summary-dot" aria-hidden="true"></span>
-            <span id="step3SummaryText">DDL 冲刺 · 云隙微光 · 晴空 58%</span>
+          <div class="mood-summary-bar" id="step3SummaryPill">
+            <span class="summary-mark" aria-hidden="true"></span>
+            <span id="step3SummaryText">赶工冲刺 · 云缝透亮 · 晴空 58%</span>
           </div>
 
-          <div class="glass-card form-card">
+          <div class="editorial-form">
             <div class="field-group">
-              <label class="field-label" for="nicknameInput">观测员署名</label>
+              <label class="field-label" for="nicknameInput">署名</label>
               <input
                 type="text"
                 id="nicknameInput"
@@ -236,11 +271,8 @@
 
             <div class="field-group">
               <div class="field-label-row">
-                <label class="field-label" for="messageInput">今日心情寄语</label>
-                <button type="button" class="btn-ghost-sm" id="shuffleQuoteBtn">
-                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1M14.5 3.5V6.5H11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
+                <label class="field-label" for="messageInput">今日短句</label>
+                <button type="button" class="btn-outline-sm" id="shuffleQuoteBtn">
                   <span>换一句</span>
                 </button>
               </div>
@@ -249,10 +281,10 @@
                 class="text-area"
                 rows="4"
                 maxlength="60"
-                placeholder="写下此刻想留存的一句话，或点击右上角换一句..."
+                placeholder="写一句今天的真实状态，或点右上角换一句。"
               ></textarea>
               <div class="field-meta">
-                <span class="field-tip">将刻录于专属气象明信片</span>
+                <span class="field-tip">将印在明信片正文区</span>
                 <span class="char-counter" id="charCounter">0 / 60</span>
               </div>
             </div>
@@ -261,25 +293,25 @@
 
         <footer class="step-footer">
           <button type="button" class="btn-primary" id="generatePostcardBtn">
-            <span>生成专属气象明信片</span>
+            <span>印制今日明信片</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
         </footer>
       </section>
 
       <!-- Step 4: 专属气象明信片 -->
-      <section class="step-panel" id="step4" data-step="4" aria-label="专属气象明信片">
+      <section class="step-panel" id="step4" data-step="4" aria-label="今日气象明信片">
         <header class="nav-header">
-          <button type="button" class="icon-btn" data-goto="3" aria-label="返回修改寄语">
+          <button type="button" class="icon-btn" data-goto="3" aria-label="返回修改短句">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
           <div class="nav-title-group">
             <span class="nav-step">04 / 04</span>
-            <h2 class="nav-title">专属气象明信片</h2>
+            <h2 class="nav-title">今日明信片</h2>
           </div>
           <span class="nav-spacer" aria-hidden="true"></span>
         </header>
@@ -288,23 +320,14 @@
           <div class="postcard-frame">
             <img id="postcardImage" class="postcard-img" alt="青年情绪气象明信片" />
           </div>
-          <p class="save-hint">
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2" />
-              <path d="M8 5.2V8.2M8 10.7H8.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-            </svg>
-            <span>微信内可长按上方明信片直接保存至相册</span>
-          </p>
+          <p class="save-hint">微信内可长按上方明信片，直接保存到相册</p>
         </div>
 
         <footer class="step-footer step4-actions">
           <button type="button" class="btn-primary" id="downloadBtn">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9M4 15.5H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span>一键下载明信片</span>
+            <span>下载明信片</span>
           </button>
-          <button type="button" class="btn-secondary" id="restartBtn">重新观测</button>
+          <button type="button" class="btn-secondary" id="restartBtn">重新记录</button>
         </footer>
       </section>
 
@@ -313,7 +336,7 @@
     </main>
   </div>
 
-  <!-- 高清离屏渲染画布（1080x1800 3x 清晰度） -->
+  <!-- 高清离屏渲染画布（1080x1800 实体竖版明信片） -->
   <canvas id="postcardCanvas" width="1080" height="1800" hidden></canvas>
 
   <script src="app.js"></script>

@@ -1,79 +1,79 @@
 (() => {
   'use strict';
 
-  // 4 个校园生活场景的低饱和度大气色温配置（低气压 / 微晴 / 高能晴空三段锚点）
+  // 4 个校园生活场景的低饱和自然印刷色配置（保持米白纸感统一，仅调色温与单一强调色）
   const SCENARIOS = {
     ddl: {
       id: 'ddl',
-      label: 'DDL 冲刺',
-      hint: '节奏紧凑 · 专注推进',
+      label: '赶工冲刺',
+      hint: '截止前 · 埋头推进',
       coord: '31.14°N · 121.43°E',
-      headlines: ['低气压薄雾', '云隙微光', '破晓晴空'],
-      enSub: ['LOW PRESSURE MIST', 'BREAKING CLOUD', 'DAWN CLARITY'],
+      headlines: ['低云压顶', '云缝透亮', '清透收尾'],
+      enSub: ['LOW OVERCAST', 'PARTING CLOUDS', 'CLEAR FINISH'],
       stops: [
-        { bgTop: [22, 29, 46], bgMid: [34, 46, 70], bgBot: [15, 20, 32], orb1: [104, 132, 178], orb2: [134, 146, 178], orb3: [76, 102, 148], accent: [176, 200, 232] },
-        { bgTop: [28, 43, 68], bgMid: [49, 74, 106], bgBot: [19, 29, 48], orb1: [138, 178, 222], orb2: [198, 186, 208], orb3: [106, 148, 194], accent: [204, 224, 246] },
-        { bgTop: [46, 74, 108], bgMid: [86, 118, 152], bgBot: [32, 48, 72], orb1: [184, 214, 242], orb2: [236, 206, 176], orb3: [138, 182, 224], accent: [232, 240, 250] }
+        { paper: [238, 237, 233], wash1: [118, 134, 152], wash2: [158, 162, 166], accent: [52, 76, 102] },
+        { paper: [241, 239, 234], wash1: [110, 144, 174], wash2: [190, 178, 158], accent: [48, 86, 124] },
+        { paper: [243, 241, 236], wash1: [104, 152, 190], wash2: [216, 192, 156], accent: [43, 94, 138] }
       ]
     },
     study: {
       id: 'study',
       label: '深夜自习',
-      hint: '静谧台灯 · 沉淀思绪',
+      hint: '台灯下 · 慢慢理顺',
       coord: '31.15°N · 121.51°E',
-      headlines: ['子夜浓雾', '灯下微暖', '星河朗夜'],
-      enSub: ['MIDNIGHT HAZE', 'WARM DESK GLOW', 'STARLIT CLARITY'],
+      headlines: ['夜雾偏浓', '灯下微暖', '夜色澄明'],
+      enSub: ['NIGHT MIST', 'DESK LAMP WARMTH', 'CLEAR MIDNIGHT'],
       stops: [
-        { bgTop: [16, 24, 34], bgMid: [25, 39, 50], bgBot: [11, 16, 24], orb1: [86, 126, 138], orb2: [142, 124, 98], orb3: [64, 96, 112], accent: [176, 206, 212] },
-        { bgTop: [24, 38, 50], bgMid: [44, 64, 78], bgBot: [17, 25, 36], orb1: [124, 166, 174], orb2: [212, 182, 138], orb3: [92, 132, 146], accent: [224, 206, 176] },
-        { bgTop: [38, 58, 74], bgMid: [76, 98, 112], bgBot: [28, 38, 52], orb1: [166, 202, 206], orb2: [240, 210, 162], orb3: [128, 164, 176], accent: [244, 226, 194] }
+        { paper: [238, 236, 230], wash1: [112, 132, 126], wash2: [164, 152, 134], accent: [46, 82, 72] },
+        { paper: [241, 238, 231], wash1: [118, 146, 136], wash2: [198, 174, 136], accent: [48, 94, 78] },
+        { paper: [244, 240, 232], wash1: [130, 158, 144], wash2: [218, 188, 142], accent: [54, 104, 84] }
       ]
     },
     dopamine: {
       id: 'dopamine',
-      label: '多巴胺充能',
-      hint: '光感回温 · 轻盈跃动',
+      label: '状态在线',
+      hint: '节奏顺手 · 精力回升',
       coord: '30.84°N · 121.50°E',
-      headlines: ['暮色柔雾', '微醺暖晴', '炽光晴空'],
-      enSub: ['SOFT DUSK MIST', 'WARM APRICOT SUN', 'RADIANT SKY'],
+      headlines: ['微阴待晴', '午后暖阳', '晴朗干爽'],
+      enSub: ['LIGHT HAZE', 'WARM AFTERNOON', 'CRISP SUNLIGHT'],
       stops: [
-        { bgTop: [46, 32, 46], bgMid: [68, 48, 62], bgBot: [28, 20, 32], orb1: [182, 128, 142], orb2: [162, 132, 166], orb3: [132, 96, 118], accent: [232, 194, 202] },
-        { bgTop: [68, 48, 62], bgMid: [112, 78, 88], bgBot: [42, 30, 42], orb1: [226, 166, 146], orb2: [218, 184, 152], orb3: [178, 126, 136], accent: [246, 214, 196] },
-        { bgTop: [96, 68, 76], bgMid: [154, 108, 104], bgBot: [62, 42, 52], orb1: [246, 198, 164], orb2: [248, 222, 176], orb3: [214, 154, 146], accent: [252, 234, 216] }
+        { paper: [241, 236, 231], wash1: [166, 128, 114], wash2: [188, 166, 148], accent: [134, 76, 56] },
+        { paper: [243, 238, 232], wash1: [188, 138, 112], wash2: [218, 186, 146], accent: [152, 82, 54] },
+        { paper: [245, 240, 233], wash1: [204, 146, 108], wash2: [228, 198, 148], accent: [164, 88, 52] }
       ]
     },
     breeze: {
       id: 'breeze',
-      label: '微风放空',
-      hint: '松弛留白 · 自由呼吸',
+      label: '出门透气',
+      hint: '走走停停 · 暂离屏幕',
       coord: '30.85°N · 121.52°E',
-      headlines: ['林间轻岚', '和风微晴', '碧空澄明'],
-      enSub: ['FOREST MIST', 'GENTLE BREEZE', 'CLEAR CELADON'],
+      headlines: ['微风起岚', '和风少云', '开阔晴空'],
+      enSub: ['LIGHT BREEZE', 'SCATTERED CLOUDS', 'OPEN SKY'],
       stops: [
-        { bgTop: [22, 36, 38], bgMid: [34, 54, 56], bgBot: [15, 25, 28], orb1: [106, 150, 146], orb2: [132, 158, 168], orb3: [84, 122, 118], accent: [182, 216, 210] },
-        { bgTop: [34, 56, 60], bgMid: [58, 92, 94], bgBot: [24, 38, 42], orb1: [148, 196, 186], orb2: [182, 212, 214], orb3: [118, 168, 162], accent: [210, 236, 228] },
-        { bgTop: [54, 86, 92], bgMid: [96, 136, 138], bgBot: [38, 60, 66], orb1: [188, 228, 218], orb2: [222, 238, 224], orb3: [152, 202, 198], accent: [232, 246, 240] }
+        { paper: [238, 239, 234], wash1: [116, 144, 138], wash2: [160, 174, 168], accent: [52, 92, 84] },
+        { paper: [241, 241, 235], wash1: [122, 158, 148], wash2: [184, 196, 180], accent: [54, 104, 94] },
+        { paper: [243, 243, 237], wash1: [128, 170, 158], wash2: [204, 212, 186], accent: [56, 112, 100] }
       ]
     }
   };
 
-  // 15 条克制、有质感的青年情绪短句库
+  // 15 条去 AI 味、带大学生日常观察感的真实短句
   const QUOTES = [
-    '允许今天只有一点点晴朗，云层背后也在慢慢透光。',
-    '不必急着追赶所有风向，先听清自己呼吸的频率。',
-    '把未完成的清单折进晚风里，明天依然可以重新起笔。',
-    '图书馆闭馆前的最后十分钟，总能照见安静生长的自己。',
-    '低气压不是停滞，而是下一次抬升前的短暂蓄力。',
-    '在快节奏的学期里，为自己留出一小块不被打扰的晴空。',
-    '有些答案不用立刻写完，像晚霞一样等它自然显影。',
-    '走慢一点也没关系，风会替你记住沿途的温度。',
-    '深夜亮着的那盏灯，已经证明你比想象中更有韧性。',
-    '偶尔云层低垂，正好适合把注意力收回到此刻。',
-    '把焦虑调低一格，让微风和清醒先住进来。',
-    '每一段认真走过的路，都会在某个晴天悄然回响。',
-    '不必完美发光，保持自己的色温就足够动人。',
-    '此刻的风速刚刚好，适合放下紧绷，轻轻喘一口气。',
-    '愿你在奔赴远方的途中，始终保有观测微光的心情。'
+    '今天效率一般，但把最拖延的那件事开了个头。',
+    '图书馆闭馆音乐响起来的时候，反倒最容易写完最后两段。',
+    '午饭后在校园里绕了一圈，吹了十分钟风，脑子清醒不少。',
+    '待办清单划掉一半，剩下的留给明天上午，今天先到这里。',
+    '窗外天色暗得比昨天早，好在桌上的热美式还没凉透。',
+    '刚才卡住的那道题终于顺通了，合上本子的时候长舒一口气。',
+    '今天没安排太多事，在宿舍听完一张专辑，难得松快。',
+    '傍晚去食堂的路上看到一点晚霞，顺手拍了张没构图的照片。',
+    '进度比计划慢了半拍，不过一步步往前挪，总归在靠近终点。',
+    '耳机戴久了有点闷，摘下来听会儿楼下打球的声音也挺好。',
+    '这周课排得满，趁晚自习前去买杯热的，给自己缓二十分钟。',
+    '有些事一时想不明白，睡一觉起来再看，通常没那么棘手。',
+    '刚交完一份作业，虽然还有下一份，但此刻先安心歇会儿。',
+    '天有点阴，不太想说话，安安静静看几页书也很舒服。',
+    '记录一下今天的天气和状态，过阵子翻出来看应该挺有意思。'
   ];
 
   const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -88,7 +88,6 @@
     dateInfo: getTodayInfo()
   };
 
-  // DOM 引用
   const el = {
     panels: document.querySelectorAll('.step-panel'),
     serialCode: document.getElementById('serialCode'),
@@ -106,6 +105,10 @@
     weatherSlider: document.getElementById('weatherSlider'),
     sliderFill: document.getElementById('sliderFill'),
     sliderValueText: document.getElementById('sliderValueText'),
+    dialArcFill: document.getElementById('dialArcFill'),
+    dialNeedle: document.getElementById('dialNeedle'),
+    dialSunDot: document.getElementById('dialSunDot'),
+    baroTick: document.getElementById('baroTick'),
     step3SummaryText: document.getElementById('step3SummaryText'),
     nicknameInput: document.getElementById('nicknameInput'),
     messageInput: document.getElementById('messageInput'),
@@ -116,8 +119,7 @@
     postcardImage: document.getElementById('postcardImage'),
     downloadBtn: document.getElementById('downloadBtn'),
     restartBtn: document.getElementById('restartBtn'),
-    toast: document.getElementById('toast'),
-    ambientCanvas: document.getElementById('ambientCanvas')
+    toast: document.getElementById('toast')
   };
 
   function getTodayInfo() {
@@ -165,12 +167,9 @@
     const sB = sc.stops[seg + 1];
 
     return {
-      bgTop: lerpRGB(sA.bgTop, sB.bgTop, localT),
-      bgMid: lerpRGB(sA.bgMid, sB.bgMid, localT),
-      bgBot: lerpRGB(sA.bgBot, sB.bgBot, localT),
-      orb1: lerpRGB(sA.orb1, sB.orb1, localT),
-      orb2: lerpRGB(sA.orb2, sB.orb2, localT),
-      orb3: lerpRGB(sA.orb3, sB.orb3, localT),
+      paper: lerpRGB(sA.paper, sB.paper, localT),
+      wash1: lerpRGB(sA.wash1, sB.wash1, localT),
+      wash2: lerpRGB(sA.wash2, sB.wash2, localT),
       accent: lerpRGB(sA.accent, sB.accent, localT)
     };
   }
@@ -179,7 +178,7 @@
     const sc = SCENARIOS[scenarioId] || SCENARIOS.ddl;
     const norm = Math.max(0, Math.min(100, val)) / 100;
     const regimeIdx = val < 34 ? 0 : val < 67 ? 1 : 2;
-    const regimeLabels = ['低气压薄雾', '微晴回暖', '高能晴空'];
+    const regimeLabels = ['低气压', '渐转多云', '晴朗'];
 
     const pressure = Math.round(lerp(996, 1026, norm));
     const visibility = lerp(2.8, 24.5, norm).toFixed(1);
@@ -200,23 +199,52 @@
     };
   }
 
-  // 应用当前平滑插值后的视觉与指标
+  // 更新 Step 2 实时几何日晷与气压标尺 SVG
+  function updateDialSvg(val) {
+    const norm = Math.max(0, Math.min(100, val)) / 100;
+    const cx = 54;
+    const cy = 64;
+    const rArc = 40;
+    const rNeedle = 36;
+    // 角度从 180°（左侧地平线）转到 0°（右侧地平线）
+    const rad = Math.PI * (1 - norm);
+    const endX = cx + rArc * Math.cos(rad);
+    const endY = cy - rArc * Math.sin(rad);
+    const needleX = cx + rNeedle * Math.cos(rad);
+    const needleY = cy - rNeedle * Math.sin(rad);
+
+    if (el.dialArcFill) {
+      el.dialArcFill.setAttribute('d', `M 14 64 A 40 40 0 0 1 ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+    }
+    if (el.dialNeedle) {
+      el.dialNeedle.setAttribute('x2', needleX.toFixed(1));
+      el.dialNeedle.setAttribute('y2', needleY.toFixed(1));
+    }
+    if (el.dialSunDot) {
+      el.dialSunDot.setAttribute('cx', needleX.toFixed(1));
+      el.dialSunDot.setAttribute('cy', needleY.toFixed(1));
+    }
+    if (el.baroTick) {
+      const tickX = lerp(16, 92, norm).toFixed(1);
+      el.baroTick.setAttribute('x1', tickX);
+      el.baroTick.setAttribute('x2', tickX);
+    }
+  }
+
+  // 应用当前平滑插值后的杂志色温与观测指标
   function applyVisualState(val) {
     const palette = getInterpolatedPalette(state.scenario, val);
     const metrics = getWeatherMetrics(state.scenario, val);
     const norm = val / 100;
     const root = document.documentElement.style;
 
-    root.setProperty('--bg-top', rgbStr(palette.bgTop));
-    root.setProperty('--bg-mid', rgbStr(palette.bgMid));
-    root.setProperty('--bg-bot', rgbStr(palette.bgBot));
-    root.setProperty('--orb-1', rgbStr(palette.orb1, lerp(0.34, 0.56, norm).toFixed(2)));
-    root.setProperty('--orb-2', rgbStr(palette.orb2, lerp(0.24, 0.44, norm).toFixed(2)));
-    root.setProperty('--orb-3', rgbStr(palette.orb3, lerp(0.22, 0.38, norm).toFixed(2)));
+    root.setProperty('--paper', rgbStr(palette.paper));
     root.setProperty('--accent', rgbStr(palette.accent));
-    root.setProperty('--orb-scale', lerp(0.88, 1.18, norm).toFixed(3));
-    root.setProperty('--orb-shift-y', `${lerp(28, -24, norm).toFixed(1)}px`);
-    root.setProperty('--orb-duration', `${lerp(24, 12, norm).toFixed(1)}s`);
+    root.setProperty('--accent-soft', rgbStr(palette.accent, 0.09));
+    root.setProperty('--wash-primary', rgbStr(palette.wash1, lerp(0.18, 0.3, norm).toFixed(2)));
+    root.setProperty('--wash-secondary', rgbStr(palette.wash2, lerp(0.16, 0.28, norm).toFixed(2)));
+    root.setProperty('--band-top', rgbStr(palette.wash1, lerp(0.16, 0.26, norm).toFixed(2)));
+    root.setProperty('--band-mid', rgbStr(palette.wash2, lerp(0.06, 0.12, norm).toFixed(2)));
 
     el.weatherRegimeBadge.textContent = metrics.regime;
     el.weatherHeadline.textContent = metrics.headline;
@@ -229,85 +257,29 @@
     el.sliderFill.style.width = `${val}%`;
     el.sliderValueText.textContent = `${Math.round(val)}%`;
     el.step3SummaryText.textContent = `${metrics.scenarioLabel} · ${metrics.headline} · 晴空 ${metrics.clarity}%`;
+
+    updateDialSvg(val);
   }
 
-  // 轻量微粒氛围画布（随场景色温与滑块晴雨平滑变化）
-  const particles = [];
-  const PARTICLE_COUNT = 34;
-  let ambientCtx = null;
-  let ambientW = 0;
-  let ambientH = 0;
-
-  function initAmbientCanvas() {
-    ambientCtx = el.ambientCanvas.getContext('2d');
-    resizeAmbientCanvas();
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      particles.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.9 + Math.random() * 2.1,
-        vx: (Math.random() - 0.5) * 0.00022,
-        vy: -0.00012 - Math.random() * 0.00032,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-  }
-
-  function resizeAmbientCanvas() {
-    const rect = el.ambientCanvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    ambientW = Math.max(1, Math.floor(rect.width));
-    ambientH = Math.max(1, Math.floor(rect.height));
-    el.ambientCanvas.width = ambientW * dpr;
-    el.ambientCanvas.height = ambientH * dpr;
-    if (ambientCtx) {
-      ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-  }
-
-  let lastFrameTime = 0;
-  function tickAnimation(ts) {
-    const dt = lastFrameTime ? Math.min(48, ts - lastFrameTime) : 16;
-    lastFrameTime = ts;
-
-    // 高阻尼平滑插值
+  // 高阻尼平滑插值循环（仅在拖拽变化时驱动，零粒子耗电）
+  let animRafId = null;
+  function stepSmoothTransition() {
     const diff = state.targetValue - state.currentValue;
-    if (Math.abs(diff) > 0.05) {
-      state.currentValue += diff * 0.14;
+    if (Math.abs(diff) > 0.08) {
+      state.currentValue += diff * 0.16;
       applyVisualState(state.currentValue);
-    } else if (state.currentValue !== state.targetValue) {
+      animRafId = window.requestAnimationFrame(stepSmoothTransition);
+    } else {
       state.currentValue = state.targetValue;
       applyVisualState(state.currentValue);
+      animRafId = null;
     }
+  }
 
-    // 绘制微粒
-    if (ambientCtx && ambientW > 0 && ambientH > 0) {
-      ambientCtx.clearRect(0, 0, ambientW, ambientH);
-      const norm = state.currentValue / 100;
-      const palette = getInterpolatedPalette(state.scenario, state.currentValue);
-      const speedMul = lerp(0.55, 1.85, norm) * (dt / 16);
-      const baseAlpha = lerp(0.18, 0.52, norm);
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx * speedMul;
-        p.y += p.vy * speedMul;
-        p.phase += 0.015 * speedMul;
-
-        if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
-        if (p.x < -0.04) p.x = 1.04;
-        if (p.x > 1.04) p.x = -0.04;
-
-        const twinkle = 0.55 + 0.45 * Math.sin(p.phase);
-        const alpha = (baseAlpha * twinkle).toFixed(3);
-        ambientCtx.beginPath();
-        ambientCtx.arc(p.x * ambientW, p.y * ambientH, p.r * lerp(0.9, 1.2, norm), 0, Math.PI * 2);
-        ambientCtx.fillStyle = rgbStr(palette.accent, alpha);
-        ambientCtx.fill();
-      }
+  function scheduleSmoothTransition() {
+    if (!animRafId) {
+      animRafId = window.requestAnimationFrame(stepSmoothTransition);
     }
-
-    window.requestAnimationFrame(tickAnimation);
   }
 
   // 步骤切换
@@ -347,21 +319,6 @@
     }, 2200);
   }
 
-  // Canvas 工具：圆角矩形路径
-  function drawRoundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
-
   // Canvas 工具：中英文安全换行与最大行数防溢出截断
   function wrapCanvasText(ctx, text, maxWidth, maxLines) {
     const clean = text.replace(/\s+/g, ' ').trim();
@@ -375,7 +332,6 @@
         lines.push(current);
         current = ch;
         if (lines.length === maxLines - 1) {
-          // 收集剩余字符到最后一行，超出则以省略号截断
           const rest = current + clean.slice(i + 1);
           let finalLine = rest;
           if (ctx.measureText(finalLine).width > maxWidth) {
@@ -404,7 +360,7 @@
     return out + '…';
   }
 
-  // 生成 1080×1800 高清竖版气象明信片
+  // 生成 1080×1800 实体印刷质感竖版明信片（独立书店特刊插页风）
   function renderPostcard() {
     const canvas = el.postcardCanvas;
     const ctx = canvas.getContext('2d');
@@ -417,167 +373,275 @@
     const metrics = getWeatherMetrics(state.scenario, val);
     const rawNickname = el.nicknameInput.value.trim() || '青年观测员';
     const rawMessage = el.messageInput.value.trim() || QUOTES[0];
-    const fontStack = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+
+    const serifStack = '"Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif';
+    const sansStack = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
     const monoStack = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+    const inkColor = '#181817';
+    const inkMuted = '#6d675e';
+    const lineStrong = 'rgba(24, 24, 23, 0.34)';
+    const lineLight = 'rgba(24, 24, 23, 0.14)';
 
     ctx.clearRect(0, 0, W, H);
 
-    // 1. 全幅大气渐变背景
-    const bgGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
-    bgGrad.addColorStop(0, rgbStr(palette.bgTop));
-    bgGrad.addColorStop(0.54, rgbStr(palette.bgMid));
-    bgGrad.addColorStop(1, rgbStr(palette.bgBot));
-    ctx.fillStyle = bgGrad;
+    // 1. 温润纸感底色 + 顶部极淡印刷色温带
+    ctx.fillStyle = rgbStr(palette.paper);
     ctx.fillRect(0, 0, W, H);
 
-    // 背景氛围光晕
-    const drawOrb = (cx, cy, radius, rgb, alpha) => {
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      g.addColorStop(0, rgbStr(rgb, alpha));
-      g.addColorStop(1, rgbStr(rgb, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
-    };
+    const topWash = ctx.createLinearGradient(0, 0, 0, 360);
+    topWash.addColorStop(0, rgbStr(palette.wash1, 0.16));
+    topWash.addColorStop(1, rgbStr(palette.paper, 0));
+    ctx.fillStyle = topWash;
+    ctx.fillRect(0, 0, W, 360);
 
-    drawOrb(220, 260, 460, palette.orb1, 0.45);
-    drawOrb(880, 620, 420, palette.orb2, 0.36);
-    drawOrb(340, 1480, 480, palette.orb3, 0.32);
-
-    // 2. 内嵌玻璃质感明信片主画框
-    drawRoundRect(ctx, 64, 64, W - 128, H - 128, 36);
-    ctx.fillStyle = 'rgba(12, 18, 30, 0.32)';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.stroke();
-
-    // 3. 顶部观测台抬头与编号
-    ctx.textBaseline = 'middle';
-    ctx.font = `500 24px ${fontStack}`;
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
-    ctx.textAlign = 'left';
-    ctx.fillText('SIT · 青年情绪气象台', 112, 134);
-
-    ctx.font = `500 22px ${monoStack}`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.88);
-    ctx.textAlign = 'right';
-    ctx.fillText(state.dateInfo.serial, W - 112, 134);
-
-    // 细分割线
-    ctx.beginPath();
-    ctx.moveTo(112, 174);
-    ctx.lineTo(W - 112, 174);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.stroke();
-
-    // 4. 中央光影气象视窗
-    const winX = 112;
-    const winY = 212;
-    const winW = W - 224;
-    const winH = 600;
-    ctx.save();
-    drawRoundRect(ctx, winX, winY, winW, winH, 26);
-    ctx.clip();
-
-    const winGrad = ctx.createLinearGradient(winX, winY, winX + winW, winY + winH);
-    winGrad.addColorStop(0, rgbStr(palette.bgTop));
-    winGrad.addColorStop(0.55, rgbStr(palette.bgMid));
-    winGrad.addColorStop(1, rgbStr(palette.bgBot));
-    ctx.fillStyle = winGrad;
-    ctx.fillRect(winX, winY, winW, winH);
-
-    // 视窗内部流体光晕
-    drawOrb(winX + winW * lerp(0.32, 0.52, norm), winY + winH * lerp(0.56, 0.36, norm), 340, palette.orb1, 0.68);
-    drawOrb(winX + winW * lerp(0.72, 0.62, norm), winY + winH * lerp(0.34, 0.54, norm), 280, palette.orb2, 0.52);
-
-    // 视窗内部微粒
-    for (let i = 0; i < 28; i++) {
-      const px = winX + ((i * 97 + 43) % winW);
-      const py = winY + ((i * 67 + 29) % winH);
-      const pr = 1.5 + (i % 4) * 0.9;
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fillStyle = rgbStr(palette.accent, 0.25 + (i % 5) * 0.1);
-      ctx.fill();
+    // 轻量纸张纤维颗粒（确定性伪随机点，零卡顿）
+    ctx.fillStyle = 'rgba(24, 24, 23, 0.028)';
+    for (let i = 0; i < 1200; i++) {
+      const gx = (i * 223 + 17) % W;
+      const gy = (i * 389 + 53) % H;
+      const gw = (i % 3) === 0 ? 2 : 1;
+      ctx.fillRect(gx, gy, gw, 1);
     }
 
-    // 极简天文气象同心观测环
-    const cx = winX + winW / 2;
-    const cy = winY + winH / 2 - 12;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 172, 0, Math.PI * 2);
-    ctx.stroke();
+    // 2. 实体明信片双层细线印刷外框
+    ctx.strokeStyle = 'rgba(24, 24, 23, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(52, 52, W - 104, H - 104);
 
-    ctx.setLineDash([6, 10]);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 118, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.strokeStyle = lineLight;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(64, 64, W - 128, H - 128);
 
-    // 中心光核
-    drawOrb(cx, cy, lerp(58, 92, norm), palette.accent, 0.45);
-    ctx.beginPath();
-    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-    ctx.fill();
+    // 3. 上部杂志刊头
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.font = `500 24px ${monoStack}`;
+    ctx.fillStyle = inkColor;
+    ctx.fillText('SIT · 青年情绪气象台', 100, 126);
 
-    // 视窗底部场景标签与坐标
-    drawRoundRect(ctx, winX + 28, winY + winH - 72, 206, 44, 22);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.font = `500 22px ${fontStack}`;
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.94)';
-    ctx.textAlign = 'center';
-    ctx.fillText(metrics.scenarioLabel, winX + 28 + 103, winY + winH - 49);
-
-    ctx.font = `400 20px ${monoStack}`;
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
     ctx.textAlign = 'right';
-    ctx.fillText(metrics.coord, winX + winW - 28, winY + winH - 49);
+    ctx.font = `400 21px ${monoStack}`;
+    ctx.fillStyle = inkMuted;
+    ctx.fillText(state.dateInfo.serial, W - 100, 126);
+
+    // 刊头双线（上细下更细，书刊感）
+    ctx.beginPath();
+    ctx.moveTo(100, 162);
+    ctx.lineTo(W - 100, 162);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = inkColor;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(100, 169);
+    ctx.lineTo(W - 100, 169);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = lineLight;
+    ctx.stroke();
+
+    // 4. 中部抽象气象版画 / 光影色块区
+    const artX = 100;
+    const artY = 204;
+    const artW = W - 200;
+    const artH = 610;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(artX, artY, artW, artH);
+    ctx.clip();
+
+    // 版画纸色底
+    ctx.fillStyle = '#eae6dd';
+    ctx.fillRect(artX, artY, artW, artH);
+
+    // 低饱和自然印刷光影层（随场景与滑块位置缓慢移动）
+    const sunCx = artX + artW * lerp(0.32, 0.68, norm);
+    const sunCy = artY + artH * lerp(0.66, 0.34, norm);
+    const washGrad1 = ctx.createRadialGradient(sunCx, sunCy, 20, sunCx, sunCy, 380);
+    washGrad1.addColorStop(0, rgbStr(palette.wash1, 0.56));
+    washGrad1.addColorStop(0.55, rgbStr(palette.wash1, 0.22));
+    washGrad1.addColorStop(1, rgbStr(palette.wash1, 0));
+    ctx.fillStyle = washGrad1;
+    ctx.fillRect(artX, artY, artW, artH);
+
+    const washGrad2 = ctx.createRadialGradient(
+      artX + artW * lerp(0.72, 0.36, norm),
+      artY + artH * lerp(0.34, 0.58, norm),
+      10,
+      artX + artW * 0.5,
+      artY + artH * 0.5,
+      360
+    );
+    washGrad2.addColorStop(0, rgbStr(palette.wash2, 0.48));
+    washGrad2.addColorStop(1, rgbStr(palette.wash2, 0));
+    ctx.fillStyle = washGrad2;
+    ctx.fillRect(artX, artY, artW, artH);
+
+    // 印刷细斜纹肌理（极淡）
+    ctx.strokeStyle = 'rgba(24, 24, 23, 0.035)';
+    ctx.lineWidth = 1;
+    for (let sx = -artH; sx < artW + artH; sx += 18) {
+      ctx.beginPath();
+      ctx.moveTo(artX + sx, artY);
+      ctx.lineTo(artX + sx - artH * 0.45, artY + artH);
+      ctx.stroke();
+    }
+
+    // 版画内抽象日晷与地平线构图
+    const dialCx = artX + artW / 2;
+    const dialCy = artY + artH * 0.68;
+    const dialR = 220;
+
+    // 水平地平线与中轴虚线
+    ctx.beginPath();
+    ctx.moveTo(artX + 48, dialCy);
+    ctx.lineTo(artX + artW - 48, dialCy);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(24, 24, 23, 0.36)';
+    ctx.stroke();
+
+    ctx.save();
+    ctx.setLineDash([5, 9]);
+    ctx.beginPath();
+    ctx.moveTo(dialCx, artY + 54);
+    ctx.lineTo(dialCx, artY + artH - 84);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(24, 24, 23, 0.2)';
+    ctx.stroke();
+    ctx.restore();
+
+    // 外日晷半圆弧 + 内虚线弧
+    ctx.beginPath();
+    ctx.arc(dialCx, dialCy, dialR, Math.PI, 0, false);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(24, 24, 23, 0.45)';
+    ctx.stroke();
+
+    ctx.save();
+    ctx.setLineDash([6, 10]);
+    ctx.beginPath();
+    ctx.arc(dialCx, dialCy, dialR - 64, Math.PI, 0, false);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(24, 24, 23, 0.24)';
+    ctx.stroke();
+    ctx.restore();
+
+    // 强调色进度弧与指针
+    const dialRad = Math.PI * (1 - norm);
+    ctx.beginPath();
+    ctx.arc(dialCx, dialCy, dialR, Math.PI, -dialRad, false);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = rgbStr(palette.accent, 0.92);
+    ctx.stroke();
+
+    const tipX = dialCx + dialR * Math.cos(dialRad);
+    const tipY = dialCy - dialR * Math.sin(dialRad);
+
+    ctx.beginPath();
+    ctx.moveTo(dialCx, dialCy);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = inkColor;
+    ctx.stroke();
+
+    // 日晷刻度点
+    for (let k = 0; k <= 6; k++) {
+      const a = Math.PI * (1 - k / 6);
+      const x1 = dialCx + (dialR - 10) * Math.cos(a);
+      const y1 = dialCy - (dialR - 10) * Math.sin(a);
+      const x2 = dialCx + (dialR + 10) * Math.cos(a);
+      const y2 = dialCy - (dialR + 10) * Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = k % 3 === 0 ? 2 : 1.2;
+      ctx.strokeStyle = 'rgba(24, 24, 23, 0.5)';
+      ctx.stroke();
+    }
+
+    // 指针端点实色圆与中心锚点
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 11, 0, Math.PI * 2);
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(dialCx, dialCy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = inkColor;
+    ctx.fill();
+
+    // 版画左上角编号与底部场景/坐标条
+    ctx.textAlign = 'left';
+    ctx.font = `500 18px ${monoStack}`;
+    ctx.fillStyle = inkMuted;
+    ctx.fillText(`FIG. 01 — ${metrics.enSub}`, artX + 28, artY + 38);
+
+    // 左下角直角场景标签
+    ctx.fillStyle = rgbStr(palette.paper, 0.92);
+    ctx.fillRect(artX + 28, artY + artH - 68, 176, 42);
+    ctx.strokeStyle = lineStrong;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(artX + 28, artY + artH - 68, 176, 42);
+
+    ctx.textAlign = 'center';
+    ctx.font = `500 22px ${serifStack}`;
+    ctx.fillStyle = inkColor;
+    ctx.fillText(metrics.scenarioLabel, artX + 28 + 88, artY + artH - 46);
+
+    ctx.textAlign = 'right';
+    ctx.font = `400 19px ${monoStack}`;
+    ctx.fillStyle = inkMuted;
+    ctx.fillText(metrics.coord, artX + artW - 28, artY + artH - 46);
 
     ctx.restore();
 
-    // 视窗外描边
-    drawRoundRect(ctx, winX, winY, winW, winH, 26);
+    // 版画直角墨线边框
+    ctx.strokeStyle = lineStrong;
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.strokeRect(artX, artY, artW, artH);
+
+    // 5. 气象大标题 + 右侧气象态细线印章
+    ctx.textAlign = 'left';
+    ctx.font = `500 58px ${serifStack}`;
+    ctx.fillStyle = inkColor;
+    ctx.fillText(metrics.headline, 100, 888);
+
+    ctx.font = `400 20px ${monoStack}`;
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fillText(`${metrics.enSub}  ·  ${metrics.freq} Hz`, 100, 944);
+
+    // 右侧气象态直角框
+    const tagW = 166;
+    const tagH = 44;
+    const tagX = W - 100 - tagW;
+    const tagY = 866;
+    ctx.fillStyle = rgbStr(palette.accent, 0.08);
+    ctx.fillRect(tagX, tagY, tagW, tagH);
+    ctx.strokeStyle = rgbStr(palette.accent);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(tagX, tagY, tagW, tagH);
+
+    ctx.textAlign = 'center';
+    ctx.font = `500 22px ${sansStack}`;
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fillText(metrics.regime, tagX + tagW / 2, tagY + tagH / 2 + 1);
+
+    // 6. 书籍三线表气象指标区
+    const tableY = 992;
+    const tableH = 108;
+    ctx.beginPath();
+    ctx.moveTo(100, tableY);
+    ctx.lineTo(W - 100, tableY);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = inkColor;
     ctx.stroke();
 
-    // 5. 气象主标题与频段副标
-    ctx.textAlign = 'left';
-    ctx.font = `600 54px ${fontStack}`;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
-    ctx.fillText(metrics.headline, 112, 884);
-
-    ctx.font = `500 22px ${monoStack}`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.9);
-    ctx.fillText(`${metrics.enSub} · ${metrics.freq} Hz`, 112, 938);
-
-    // 右侧气象态胶囊
-    drawRoundRect(ctx, W - 112 - 178, 862, 178, 48, 24);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.fill();
-    ctx.font = `500 22px ${fontStack}`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.98);
-    ctx.textAlign = 'center';
-    ctx.fillText(metrics.regime, W - 112 - 89, 886);
-
-    // 6. 三列气象指标条
-    drawRoundRect(ctx, 112, 984, W - 224, 112, 20);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(100, tableY + tableH);
+    ctx.lineTo(W - 100, tableY + tableH);
     ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.strokeStyle = lineStrong;
     ctx.stroke();
 
     const cols = [
@@ -585,98 +649,102 @@
       { label: '能见度', value: `${metrics.visibility} km` },
       { label: '晴空指数', value: `${metrics.clarity}%` }
     ];
-    const colW = (W - 224) / 3;
+    const colW = (W - 200) / 3;
     cols.forEach((col, idx) => {
-      const colCx = 112 + colW * idx + colW / 2;
+      const colCx = 100 + colW * idx + colW / 2;
       if (idx > 0) {
         ctx.beginPath();
-        ctx.moveTo(112 + colW * idx, 1008);
-        ctx.lineTo(112 + colW * idx, 1072);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.moveTo(100 + colW * idx, tableY + 20);
+        ctx.lineTo(100 + colW * idx, tableY + tableH - 20);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = lineLight;
         ctx.stroke();
       }
       ctx.textAlign = 'center';
-      ctx.font = `400 20px ${fontStack}`;
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.62)';
-      ctx.fillText(col.label, colCx, 1020);
+      ctx.font = `400 20px ${sansStack}`;
+      ctx.fillStyle = inkMuted;
+      ctx.fillText(col.label, colCx, tableY + 34);
 
-      ctx.font = `600 28px ${monoStack}`;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-      ctx.fillText(col.value, colCx, 1062);
+      ctx.font = `500 28px ${monoStack}`;
+      ctx.fillStyle = inkColor;
+      ctx.fillText(col.value, colCx, tableY + 74);
     });
 
-    // 7. 心情寄语排版（自动换行 + 3行防溢出截断）
-    ctx.textAlign = 'left';
-    ctx.font = `400 62px Georgia, serif`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.45);
-    ctx.fillText('“', 108, 1168);
+    // 7. 下部衬线寄语引用区（左 3px 强调色竖线 + 3行防溢出）
+    ctx.font = `400 35px ${serifStack}`;
+    const wrappedLines = wrapCanvasText(ctx, rawMessage, W - 244, 3);
+    const quoteTopY = 1184;
+    const lineH = 58;
+    const blockH = Math.max(1, wrappedLines.length) * lineH;
 
-    ctx.font = `400 34px ${fontStack}`;
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.94)';
-    const wrappedLines = wrapCanvasText(ctx, rawMessage, W - 240, 3);
-    const startQuoteY = 1222;
-    const lineH = 56;
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fillRect(100, quoteTopY - 22, 4, blockH + 8);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = inkColor;
     wrappedLines.forEach((line, i) => {
-      ctx.fillText(line, 120, startQuoteY + i * lineH);
+      ctx.fillText(line, 128, quoteTopY + i * lineH);
     });
 
-    // 8. 观测员署名与日期（防长昵称溢出）
+    // 8. 观测员署名与日期（长昵称防溢出）
     ctx.textAlign = 'right';
-    ctx.font = `500 26px ${fontStack}`;
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+    ctx.font = `500 26px ${serifStack}`;
+    ctx.fillStyle = inkColor;
     const safeNick = truncateSingleLine(ctx, `—— ${rawNickname}`, 540);
-    ctx.fillText(safeNick, W - 116, 1446);
+    ctx.fillText(safeNick, W - 104, 1424);
 
-    ctx.font = `400 21px ${monoStack}`;
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.62)';
-    ctx.fillText(state.dateInfo.displayDot, W - 116, 1486);
+    ctx.font = `400 20px ${monoStack}`;
+    ctx.fillStyle = inkMuted;
+    ctx.fillText(state.dateInfo.displayDot, W - 104, 1466);
 
-    // 9. 底部专属落款与印章区
+    // 9. 底部印刷落款与极简几何印章
     ctx.beginPath();
-    ctx.moveTo(112, 1540);
-    ctx.lineTo(W - 112, 1540);
+    ctx.moveTo(100, 1528);
+    ctx.lineTo(W - 100, 1528);
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.strokeStyle = lineStrong;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.font = `600 28px ${fontStack}`;
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.95)';
-    ctx.fillText('上海应用技术大学 · 人文学院', 112, 1602);
+    ctx.font = `500 28px ${serifStack}`;
+    ctx.fillStyle = inkColor;
+    ctx.fillText('上海应用技术大学 · 人文学院', 100, 1594);
 
-    ctx.font = `400 22px ${fontStack}`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.88);
-    ctx.fillText('SIT · 青年情绪气象台', 112, 1648);
+    ctx.font = `500 21px ${monoStack}`;
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fillText('SIT · 青年情绪气象台', 100, 1640);
 
-    // 右下角极简观测印章
-    const stampCx = W - 168;
-    const stampCy = 1624;
+    // 右下角极简几何印刷印章（方形朱/强调色双框）
+    const stampSize = 96;
+    const stampX = W - 100 - stampSize;
+    const stampY = 1568;
     ctx.save();
-    ctx.translate(stampCx, stampCy);
-    ctx.rotate(-0.12);
-    ctx.beginPath();
-    ctx.arc(0, 0, 50, 0, Math.PI * 2);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = rgbStr(palette.accent, 0.72);
-    ctx.stroke();
+    ctx.strokeStyle = rgbStr(palette.accent, 0.85);
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(stampX, stampY, stampSize, stampSize);
 
-    ctx.beginPath();
-    ctx.arc(0, 0, 42, 0, Math.PI * 2);
-    ctx.lineWidth = 1;
     ctx.strokeStyle = rgbStr(palette.accent, 0.42);
-    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeRect(stampX + 6, stampY + 6, stampSize - 12, stampSize - 12);
 
     ctx.textAlign = 'center';
-    ctx.font = `600 20px ${monoStack}`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.95);
-    ctx.fillText('SIT', 0, -9);
+    ctx.font = `600 22px ${monoStack}`;
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fillText('SIT', stampX + stampSize / 2, stampY + 36);
 
-    ctx.font = `400 14px ${fontStack}`;
-    ctx.fillStyle = rgbStr(palette.accent, 0.84);
-    ctx.fillText('气象留影', 0, 14);
+    ctx.beginPath();
+    ctx.moveTo(stampX + 18, stampY + 52);
+    ctx.lineTo(stampX + stampSize - 18, stampY + 52);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgbStr(palette.accent, 0.55);
+    ctx.stroke();
+
+    ctx.font = `500 16px ${serifStack}`;
+    ctx.fillStyle = rgbStr(palette.accent);
+    ctx.fillText('气象留影', stampX + stampSize / 2, stampY + 72);
     ctx.restore();
 
-    // 同步导出为真实 <img> DataURL（支持微信长按保存）
+    // 导出真实 <img> DataURL（支持微信长按保存）
     state.postcardDataUrl = canvas.toDataURL('image/png');
     el.postcardImage.src = state.postcardDataUrl;
   }
@@ -716,6 +784,7 @@
 
     el.weatherSlider.addEventListener('input', (e) => {
       state.targetValue = Number(e.target.value);
+      scheduleSmoothTransition();
     });
 
     el.messageInput.addEventListener('input', updateCharCounter);
@@ -731,6 +800,7 @@
     el.restartBtn.addEventListener('click', () => {
       state.scenario = 'ddl';
       state.targetValue = 55;
+      state.currentValue = 55;
       el.weatherSlider.value = '55';
       el.scenarioBtns.forEach((b) => {
         const active = b.dataset.scenario === 'ddl';
@@ -739,10 +809,9 @@
       });
       el.nicknameInput.value = '';
       pickRandomQuote();
+      applyVisualState(55);
       goToStep(1);
     });
-
-    window.addEventListener('resize', resizeAmbientCanvas);
   }
 
   // 初始化入口
@@ -751,9 +820,7 @@
     el.todayDateDisplay.textContent = state.dateInfo.displayZh;
     pickRandomQuote();
     applyVisualState(state.currentValue);
-    initAmbientCanvas();
     bindEvents();
-    window.requestAnimationFrame(tickAnimation);
   }
 
   init();
