@@ -1,19 +1,20 @@
 :root {
-  /* 温润棉纸底色与墨色阶（独立书刊印刷质感） */
-  --stage-bg: #ebe7de;
-  --paper: #f3f0e8;
-  --paper-soft: #ece8de;
-  --plate-bg: #ebe7dc;
-  --ink: #22201e;
-  --ink-deep: #252321;
-  --ink-secondary: #534f48;
-  --ink-muted: #7c766c;
-  --line: rgba(34, 32, 30, 0.14);
-  --line-strong: rgba(34, 32, 30, 0.34);
+  /* 温润暖米白棉纸底色与墨色阶（独立书刊印刷质感） */
+  --stage-bg: #ede6d9;
+  --paper: #f6f2ea;
+  --paper-soft: #f0eadf;
+  --plate-bg: #efe9dc;
+  --ink: #24201b;
+  --ink-deep: #26221d;
+  --ink-secondary: #564f46;
+  --ink-muted: #82796d;
+  --line: rgba(36, 32, 27, 0.14);
+  --line-strong: rgba(36, 32, 27, 0.34);
 
   /* 动态气象印刷色（由 app.js 按场景与滑块平滑更新） */
   --accent: #355b80;
   --accent-soft: rgba(53, 91, 128, 0.1);
+  --ribbon-color: #93a7ba;
   --wash-primary: rgba(112, 146, 178, 0.22);
   --wash-secondary: rgba(196, 182, 160, 0.2);
   --band-top: rgba(112, 146, 178, 0.16);
@@ -98,7 +99,7 @@ body {
     180deg,
     var(--band-top) 0%,
     var(--band-mid) 56%,
-    rgba(243, 240, 232, 0) 100%
+    rgba(246, 242, 234, 0) 100%
   );
   pointer-events: none;
   z-index: 0;
@@ -191,12 +192,11 @@ body {
   border: 1px solid var(--line-strong);
   background-color: var(--plate-bg);
   overflow: hidden;
-  box-shadow: inset 0 0 0 3px var(--paper);
 }
 
-/* 铺满主画框内容区宽度，同时在矮屏下按视口高度等比保护 */
+/* 横向 100% 撑满内容区宽度，做出实体版画饱满压迫感 */
 .compass-stage--cover {
-  width: min(100%, 42dvh);
+  width: 100%;
   max-width: 100%;
 }
 
@@ -332,11 +332,12 @@ body {
 
 .vermilion-seal {
   display: inline-flex;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  opacity: 0.94;
+  opacity: 1;
   transform: rotate(-2deg);
+  filter: drop-shadow(0 1px 1.5px rgba(193, 73, 59, 0.18));
 }
 
 .seal-svg {
@@ -543,22 +544,25 @@ body {
 
 .metric-name {
   font-size: 11px;
+  font-weight: 400;
   color: var(--ink-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .metric-value {
   font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .metric-value small {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 400;
   color: var(--ink-muted);
+  margin-left: 1px;
 }
 
 /* 4 场景莫兰迪网格 */
@@ -784,97 +788,147 @@ body {
   color: var(--ink-muted);
 }
 
-/* ==================== Step 3: 表单页 ==================== */
+/* ==================== Step 3: 实体信笺 / 手记 ==================== */
+.step3-body {
+  justify-content: stretch;
+}
+
+.letter-sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #faf6ef;
+  border: 1px solid rgba(36, 32, 27, 0.24);
+  border-radius: var(--radius-xs);
+  box-shadow:
+    0 2px 10px rgba(36, 32, 27, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+/* 顶部随当前场景联动的低饱和莫兰迪细色带 */
+.letter-ribbon {
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--ribbon-color) 0%, var(--accent) 100%);
+  opacity: 0.82;
+  flex-shrink: 0;
+  transition: background 0.4s ease;
+}
+
+.letter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px 12px;
+  border-bottom: 1px dashed rgba(36, 32, 27, 0.18);
+  flex-shrink: 0;
+}
+
 .mood-summary-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
-  background-color: var(--paper-soft);
-  font-size: 13px;
-  color: var(--ink);
-  flex-shrink: 0;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  letter-spacing: 0.03em;
 }
 
 .summary-mark {
   width: 7px;
   height: 7px;
+  border-radius: 1px;
   background-color: var(--accent);
   flex-shrink: 0;
 }
 
-.editorial-form {
+.letter-note-section {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background-color: rgba(243, 240, 232, 0.78);
+  padding: 16px 18px 12px;
+  gap: 8px;
 }
 
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.field-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.field-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-secondary);
-}
-
-.text-input,
-.text-area {
-  width: 100%;
-  padding: 10px 12px;
-  background-color: var(--paper);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xs);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 14.5px;
-  line-height: 1.6;
-  outline: none;
-  transition: border-color 0.2s ease;
-}
-
-.text-area {
-  resize: none;
-  font-family: var(--font-serif);
-  font-size: 15.5px;
-  line-height: 1.7;
-}
-
-.text-input:focus,
-.text-area:focus {
-  border-color: var(--accent);
-}
-
-.text-input::placeholder,
-.text-area::placeholder {
+.letter-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.letter-quote-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 杂志感大号淡色衬线引号 */
+.letter-quote-mark {
+  position: absolute;
+  top: -12px;
+  left: -4px;
+  font-family: var(--font-serif);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* 极细横线信纸肌理（与文字 34px 行高精确对齐） */
+.letter-textarea {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1;
+  min-height: 136px;
+  padding: 4px 2px 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 33px,
+    rgba(36, 32, 27, 0.12) 33px,
+    rgba(36, 32, 27, 0.12) 34px
+  );
+  background-position: 0 3px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 34px;
+  letter-spacing: 0.03em;
+}
+
+.letter-textarea::placeholder {
+  color: rgba(130, 121, 109, 0.72);
 }
 
 .btn-outline-sm {
-  padding: 4px 10px;
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xs);
+  padding: 4px 11px;
+  background: rgba(246, 242, 234, 0.8);
+  border: 1px solid rgba(36, 32, 27, 0.28);
+  border-radius: 2px;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -887,13 +941,73 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  padding-top: 4px;
+  font-size: 11px;
   color: var(--ink-muted);
+  flex-shrink: 0;
 }
 
 .char-counter {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* 署名区：极简底线签字样式 */
+.letter-sign-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px 18px;
+  border-top: 1px solid rgba(36, 32, 27, 0.09);
+  background-color: rgba(240, 234, 223, 0.34);
+  flex-shrink: 0;
+}
+
+.letter-sign-label {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.letter-sign-field {
+  flex: 1;
+  max-width: 210px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 4px;
+  transition: border-color 0.2s ease;
+}
+
+.letter-sign-field:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+.letter-sign-dash {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.letter-sign-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  text-align: right;
+  letter-spacing: 0.04em;
+}
+
+.letter-sign-input::placeholder {
+  color: rgba(130, 121, 109, 0.72);
 }
 
 /* ==================== Step 4: 明信片预览区 ==================== */
@@ -1073,7 +1187,7 @@ body {
   }
 
   .compass-stage--cover {
-    width: min(100%, 34dvh);
+    width: min(100%, 38dvh);
   }
 
   .cover-title {

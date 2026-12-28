@@ -1,19 +1,20 @@
 (() => {
   'use strict';
 
-  // 4 个校园生活场景的低饱和自然印刷色配置（保持米白纸感统一，仅调色温与单一强调色）
+  // 4 个校园生活场景的低饱和自然印刷色配置（保持温润暖米白棉纸感统一，仅调色温与单一强调色）
   const SCENARIOS = {
     ddl: {
       id: 'ddl',
       label: '赶工冲刺',
       hint: '截止前 · 埋头推进',
       coord: '31.14°N · 121.43°E',
+      ribbon: '#8da4ba',
       headlines: ['低云压顶', '云缝透亮', '清透收尾'],
       enSub: ['LOW OVERCAST', 'PARTING CLOUDS', 'CLEAR FINISH'],
       stops: [
-        { paper: [238, 237, 233], wash1: [118, 134, 152], wash2: [158, 162, 166], accent: [52, 76, 102] },
-        { paper: [241, 239, 234], wash1: [110, 144, 174], wash2: [190, 178, 158], accent: [48, 86, 124] },
-        { paper: [243, 241, 236], wash1: [104, 152, 190], wash2: [216, 192, 156], accent: [43, 94, 138] }
+        { paper: [243, 238, 229], wash1: [118, 136, 154], wash2: [168, 166, 160], accent: [52, 78, 104] },
+        { paper: [246, 242, 234], wash1: [112, 146, 174], wash2: [198, 184, 162], accent: [48, 86, 124] },
+        { paper: [248, 244, 236], wash1: [108, 152, 188], wash2: [222, 196, 158], accent: [43, 94, 138] }
       ]
     },
     study: {
@@ -21,12 +22,13 @@
       label: '深夜自习',
       hint: '台灯下 · 慢慢理顺',
       coord: '31.15°N · 121.51°E',
+      ribbon: '#96a89c',
       headlines: ['夜雾偏浓', '灯下微暖', '夜色澄明'],
       enSub: ['NIGHT MIST', 'DESK LAMP WARMTH', 'CLEAR MIDNIGHT'],
       stops: [
-        { paper: [238, 236, 230], wash1: [112, 132, 126], wash2: [164, 152, 134], accent: [46, 82, 72] },
-        { paper: [241, 238, 231], wash1: [118, 146, 136], wash2: [198, 174, 136], accent: [48, 94, 78] },
-        { paper: [244, 240, 232], wash1: [130, 158, 144], wash2: [218, 188, 142], accent: [54, 104, 84] }
+        { paper: [243, 238, 228], wash1: [116, 136, 128], wash2: [174, 160, 138], accent: [46, 82, 72] },
+        { paper: [246, 241, 232], wash1: [122, 148, 138], wash2: [204, 178, 138], accent: [48, 94, 78] },
+        { paper: [248, 244, 235], wash1: [132, 160, 146], wash2: [222, 192, 144], accent: [54, 104, 84] }
       ]
     },
     dopamine: {
@@ -34,12 +36,13 @@
       label: '状态在线',
       hint: '节奏顺手 · 精力回升',
       coord: '30.84°N · 121.50°E',
+      ribbon: '#c99b7c',
       headlines: ['微阴待晴', '午后暖阳', '晴朗干爽'],
       enSub: ['LIGHT HAZE', 'WARM AFTERNOON', 'CRISP SUNLIGHT'],
       stops: [
-        { paper: [241, 236, 231], wash1: [166, 128, 114], wash2: [188, 166, 148], accent: [134, 76, 56] },
-        { paper: [243, 238, 232], wash1: [188, 138, 112], wash2: [218, 186, 146], accent: [152, 82, 54] },
-        { paper: [245, 240, 233], wash1: [204, 146, 108], wash2: [228, 198, 148], accent: [164, 88, 52] }
+        { paper: [245, 239, 230], wash1: [170, 132, 114], wash2: [196, 172, 148], accent: [134, 76, 56] },
+        { paper: [247, 242, 233], wash1: [190, 142, 112], wash2: [222, 188, 148], accent: [152, 82, 54] },
+        { paper: [249, 244, 235], wash1: [206, 148, 108], wash2: [232, 200, 150], accent: [164, 88, 52] }
       ]
     },
     breeze: {
@@ -47,12 +50,13 @@
       label: '出门透气',
       hint: '走走停停 · 暂离屏幕',
       coord: '30.85°N · 121.52°E',
+      ribbon: '#8eab9f',
       headlines: ['微风起岚', '和风少云', '开阔晴空'],
       enSub: ['LIGHT BREEZE', 'SCATTERED CLOUDS', 'OPEN SKY'],
       stops: [
-        { paper: [238, 239, 234], wash1: [116, 144, 138], wash2: [160, 174, 168], accent: [52, 92, 84] },
-        { paper: [241, 241, 235], wash1: [122, 158, 148], wash2: [184, 196, 180], accent: [54, 104, 94] },
-        { paper: [243, 243, 237], wash1: [128, 170, 158], wash2: [204, 212, 186], accent: [56, 112, 100] }
+        { paper: [243, 239, 230], wash1: [118, 146, 138], wash2: [170, 178, 166], accent: [52, 92, 84] },
+        { paper: [246, 242, 233], wash1: [124, 158, 148], wash2: [192, 198, 178], accent: [54, 104, 94] },
+        { paper: [248, 244, 236], wash1: [130, 170, 158], wash2: [210, 212, 184], accent: [56, 112, 100] }
       ]
     }
   };
@@ -240,9 +244,11 @@
     const norm = val / 100;
     const root = document.documentElement.style;
 
+    const sc = SCENARIOS[state.scenario] || SCENARIOS.ddl;
     root.setProperty('--paper', rgbStr(palette.paper));
     root.setProperty('--accent', rgbStr(palette.accent));
     root.setProperty('--accent-soft', rgbStr(palette.accent, 0.09));
+    root.setProperty('--ribbon-color', sc.ribbon || '#8da4ba');
     root.setProperty('--wash-primary', rgbStr(palette.wash1, lerp(0.16, 0.26, norm).toFixed(2)));
     root.setProperty('--wash-secondary', rgbStr(palette.wash2, lerp(0.14, 0.24, norm).toFixed(2)));
     root.setProperty('--band-top', rgbStr(palette.wash1, lerp(0.14, 0.22, norm).toFixed(2)));
@@ -418,151 +424,125 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(64, 64, W - 128, H - 128);
 
-    // 3. 上部杂志刊头
+    // 3. 上部杂志刊头（内容区统一对齐 marginX = 110，宽 860）
+    const marginX = 110;
+    const contentW = W - marginX * 2;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.font = `500 24px ${monoStack}`;
     ctx.fillStyle = inkColor;
-    ctx.fillText('SIT · 青年情绪气象台', 100, 126);
+    ctx.fillText('SIT · 青年情绪气象台', marginX, 118);
 
     ctx.textAlign = 'right';
     ctx.font = `400 21px ${monoStack}`;
     ctx.fillStyle = inkMuted;
-    ctx.fillText(state.dateInfo.serial, W - 100, 126);
+    ctx.fillText(state.dateInfo.serial, W - marginX, 118);
 
     // 刊头双线（上细下更细，书刊感）
     ctx.beginPath();
-    ctx.moveTo(100, 162);
-    ctx.lineTo(W - 100, 162);
+    ctx.moveTo(marginX, 150);
+    ctx.lineTo(W - marginX, 150);
     ctx.lineWidth = 2;
     ctx.strokeStyle = inkColor;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(100, 169);
-    ctx.lineTo(W - 100, 169);
+    ctx.moveTo(marginX, 157);
+    ctx.lineTo(W - marginX, 157);
     ctx.lineWidth = 1;
     ctx.strokeStyle = lineLight;
     ctx.stroke();
 
-    // 4. 顶部核心画芯区：居中嵌入等高线气象罗盘原图 + 同步动态指针
-    const artX = 100;
-    const artY = 198;
-    const artW = W - 200;
-    const artH = 620;
-    const plateSize = 576;
-    const plateX = artX + (artW - plateSize) / 2;
-    const plateY = artY + (artH - plateSize) / 2;
+    // 4. 顶部核心画芯区：860×860 全宽 1:1 铺满（零左右白边，无叠字，居中叠加动态指针）
+    const artX = marginX;
+    const artY = 176;
+    const artW = contentW;
+    const artH = contentW;
 
-    // 淡纸衬托底与细线外框
-    ctx.fillStyle = '#eae6dd';
-    ctx.fillRect(artX, artY, artW, artH);
-
-    // 居中嵌入 weather-dial-bg.png 罗盘画芯
     ctx.save();
     ctx.beginPath();
-    ctx.rect(plateX, plateY, plateSize, plateSize);
+    ctx.rect(artX, artY, artW, artH);
     ctx.clip();
 
     if (dialAsset.loaded && dialAsset.img.naturalWidth > 0) {
-      ctx.drawImage(dialAsset.img, plateX, plateY, plateSize, plateSize);
+      ctx.drawImage(dialAsset.img, artX, artY, artW, artH);
     } else {
-      ctx.fillStyle = '#f3f1eb';
-      ctx.fillRect(plateX, plateY, plateSize, plateSize);
+      ctx.fillStyle = '#efe9dc';
+      ctx.fillRect(artX, artY, artW, artH);
     }
 
     // 叠加与当前状态一致的暗墨/青铜气象指针（0°~120°）
     const needleDeg = computeNeedleDeg(state.scenario, val);
-    const dialCx = plateX + plateSize / 2;
-    const dialCy = plateY + plateSize / 2;
+    const dialCx = artX + artW / 2;
+    const dialCy = artY + artH / 2;
     ctx.save();
     ctx.translate(dialCx, dialCy);
     ctx.rotate((needleDeg * Math.PI) / 180);
 
     // 指针主杆
     ctx.beginPath();
-    ctx.moveTo(0, 62);
-    ctx.lineTo(0, -196);
-    ctx.lineWidth = 3.8;
+    ctx.moveTo(0, 92);
+    ctx.lineTo(0, -292);
+    ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.strokeStyle = '#241e18';
     ctx.stroke();
 
     // 青铜箭头针尖
     ctx.beginPath();
-    ctx.moveTo(0, -214);
-    ctx.lineTo(-7, -184);
-    ctx.lineTo(0, -191);
-    ctx.lineTo(7, -184);
+    ctx.moveTo(0, -318);
+    ctx.lineTo(-10, -274);
+    ctx.lineTo(0, -284);
+    ctx.lineTo(10, -274);
     ctx.closePath();
     ctx.fillStyle = '#7a5333';
     ctx.fill();
 
     // 尾部平衡环
     ctx.beginPath();
-    ctx.arc(0, 62, 6.5, 0, Math.PI * 2);
-    ctx.lineWidth = 2.6;
+    ctx.arc(0, 92, 9, 0, Math.PI * 2);
+    ctx.lineWidth = 3.2;
     ctx.strokeStyle = '#241e18';
     ctx.stroke();
 
     // 中心轴帽
     ctx.beginPath();
-    ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#f1efea';
+    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.fillStyle = '#f6f2ea';
     ctx.fill();
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 4;
     ctx.strokeStyle = '#241e18';
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
     ctx.fillStyle = '#7a5333';
     ctx.fill();
     ctx.restore();
 
     ctx.restore();
 
-    // 罗盘画芯细线框与外框
-    ctx.strokeStyle = 'rgba(24, 24, 23, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(plateX, plateY, plateSize, plateSize);
-
-    ctx.strokeStyle = lineStrong;
+    // 罗盘画芯 1.5px 精致外框（不叠任何文字）
+    ctx.strokeStyle = 'rgba(36, 32, 27, 0.42)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(artX, artY, artW, artH);
 
-    // 画框底部场景标签与坐标刻度
-    ctx.fillStyle = rgbStr(palette.paper, 0.94);
-    ctx.fillRect(artX + 22, artY + artH - 60, 166, 38);
-    ctx.strokeStyle = lineStrong;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(artX + 22, artY + artH - 60, 166, 38);
-
-    ctx.textAlign = 'center';
-    ctx.font = `600 20px ${serifStack}`;
-    ctx.fillStyle = inkColor;
-    ctx.fillText(metrics.scenarioLabel, artX + 22 + 83, artY + artH - 40);
-
-    ctx.textAlign = 'right';
-    ctx.font = `400 18px ${monoStack}`;
-    ctx.fillStyle = inkMuted;
-    ctx.fillText(`${metrics.coord}  ·  ${Math.round(needleDeg)}°`, artX + artW - 22, artY + artH - 40);
-
-    // 5. 气象大标题 + 右侧气象态细线印章
+    // 5. 气象大标题 + 下方干净场景微标与右侧气象态细线标签
     ctx.textAlign = 'left';
-    ctx.font = `500 58px ${serifStack}`;
+    ctx.font = `600 54px ${serifStack}`;
     ctx.fillStyle = inkColor;
-    ctx.fillText(metrics.headline, 100, 888);
+    ctx.fillText(metrics.headline, marginX, 1088);
 
-    ctx.font = `400 20px ${monoStack}`;
+    // 场景微标移至插图下方副标行，与英文副标/频率自然并排
+    ctx.font = `500 20px ${sansStack}`;
     ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillText(`${metrics.enSub}  ·  ${metrics.freq} Hz`, 100, 944);
+    ctx.fillText(`${metrics.scenarioLabel}  ·  ${metrics.enSub}  ·  ${metrics.freq} Hz`, marginX, 1138);
 
     // 右侧气象态直角框
-    const tagW = 166;
-    const tagH = 44;
-    const tagX = W - 100 - tagW;
-    const tagY = 866;
+    const tagW = 160;
+    const tagH = 42;
+    const tagX = W - marginX - tagW;
+    const tagY = 1068;
     ctx.fillStyle = rgbStr(palette.accent, 0.08);
     ctx.fillRect(tagX, tagY, tagW, tagH);
     ctx.strokeStyle = rgbStr(palette.accent);
@@ -570,23 +550,23 @@
     ctx.strokeRect(tagX, tagY, tagW, tagH);
 
     ctx.textAlign = 'center';
-    ctx.font = `500 22px ${sansStack}`;
+    ctx.font = `500 21px ${sansStack}`;
     ctx.fillStyle = rgbStr(palette.accent);
     ctx.fillText(metrics.regime, tagX + tagW / 2, tagY + tagH / 2 + 1);
 
     // 6. 书籍三线表气象指标区
-    const tableY = 992;
-    const tableH = 108;
+    const tableY = 1176;
+    const tableH = 96;
     ctx.beginPath();
-    ctx.moveTo(100, tableY);
-    ctx.lineTo(W - 100, tableY);
+    ctx.moveTo(marginX, tableY);
+    ctx.lineTo(W - marginX, tableY);
     ctx.lineWidth = 2;
     ctx.strokeStyle = inkColor;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(100, tableY + tableH);
-    ctx.lineTo(W - 100, tableY + tableH);
+    ctx.moveTo(marginX, tableY + tableH);
+    ctx.lineTo(W - marginX, tableY + tableH);
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = lineStrong;
     ctx.stroke();
@@ -596,116 +576,110 @@
       { label: '能见度', value: `${metrics.visibility} km` },
       { label: '晴空指数', value: `${metrics.clarity}%` }
     ];
-    const colW = (W - 200) / 3;
+    const colW = contentW / 3;
     cols.forEach((col, idx) => {
-      const colCx = 100 + colW * idx + colW / 2;
+      const colCx = marginX + colW * idx + colW / 2;
       if (idx > 0) {
         ctx.beginPath();
-        ctx.moveTo(100 + colW * idx, tableY + 20);
-        ctx.lineTo(100 + colW * idx, tableY + tableH - 20);
+        ctx.moveTo(marginX + colW * idx, tableY + 18);
+        ctx.lineTo(marginX + colW * idx, tableY + tableH - 18);
         ctx.lineWidth = 1;
         ctx.strokeStyle = lineLight;
         ctx.stroke();
       }
       ctx.textAlign = 'center';
-      ctx.font = `400 20px ${sansStack}`;
+      ctx.font = `400 19px ${sansStack}`;
       ctx.fillStyle = inkMuted;
-      ctx.fillText(col.label, colCx, tableY + 34);
+      ctx.fillText(col.label, colCx, tableY + 30);
 
-      ctx.font = `500 28px ${monoStack}`;
+      ctx.font = `600 27px ${monoStack}`;
       ctx.fillStyle = inkColor;
-      ctx.fillText(col.value, colCx, tableY + 74);
+      ctx.fillText(col.value, colCx, tableY + 67);
     });
 
-    // 7. 下部衬线寄语引用区（左 3px 强调色竖线 + 3行防溢出）
-    ctx.font = `400 35px ${serifStack}`;
-    const wrappedLines = wrapCanvasText(ctx, rawMessage, W - 244, 3);
-    const quoteTopY = 1184;
-    const lineH = 58;
+    // 7. 下部衬线寄语引用区（左 4px 强调色竖线 + 3行防溢出）
+    ctx.font = `400 34px ${serifStack}`;
+    const wrappedLines = wrapCanvasText(ctx, rawMessage, contentW - 36, 3);
+    const quoteTopY = 1330;
+    const lineH = 52;
     const blockH = Math.max(1, wrappedLines.length) * lineH;
 
     ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillRect(100, quoteTopY - 22, 4, blockH + 8);
+    ctx.fillRect(marginX, quoteTopY - 20, 4, blockH + 6);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = inkColor;
     wrappedLines.forEach((line, i) => {
-      ctx.fillText(line, 128, quoteTopY + i * lineH);
+      ctx.fillText(line, marginX + 26, quoteTopY + i * lineH);
     });
 
     // 8. 观测员署名与日期（长昵称防溢出）
     ctx.textAlign = 'right';
-    ctx.font = `500 26px ${serifStack}`;
+    ctx.font = `500 25px ${serifStack}`;
     ctx.fillStyle = inkColor;
-    const safeNick = truncateSingleLine(ctx, `—— ${rawNickname}`, 540);
-    ctx.fillText(safeNick, W - 104, 1424);
+    const safeNick = truncateSingleLine(ctx, `—— ${rawNickname}`, 520);
+    ctx.fillText(safeNick, W - marginX, 1506);
 
-    ctx.font = `400 20px ${monoStack}`;
+    ctx.font = `400 19px ${monoStack}`;
     ctx.fillStyle = inkMuted;
-    ctx.fillText(state.dateInfo.displayDot, W - 104, 1466);
+    ctx.fillText(state.dateInfo.displayDot, W - marginX, 1542);
 
-    // 9. 底部印刷落款与极简几何印章
+    // 9. 底部印刷落款与饱满实色朱砂红印章
     ctx.beginPath();
-    ctx.moveTo(100, 1528);
-    ctx.lineTo(W - 100, 1528);
+    ctx.moveTo(marginX, 1574);
+    ctx.lineTo(W - marginX, 1574);
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = lineStrong;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.font = `500 28px ${serifStack}`;
+    ctx.font = `500 27px ${serifStack}`;
     ctx.fillStyle = inkColor;
-    ctx.fillText('上海应用技术大学 · 人文学院', 100, 1594);
+    ctx.fillText('上海应用技术大学 · 人文学院', marginX, 1628);
 
-    ctx.font = `500 21px ${monoStack}`;
+    ctx.font = `500 20px ${monoStack}`;
     ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillText('SIT · 青年情绪气象台', 100, 1640);
+    ctx.fillText('SIT · 青年情绪气象台', marginX, 1670);
 
-    // 右下角传统朱砂红（#C1493B）篆刻印章「人文气象」（带微弱斑驳盖印肌理）
+    // 右下角饱满实色朱砂红（#C1493B）印泥质感印章「人文气象」
     const stampSize = 104;
-    const stampX = W - 100 - stampSize;
-    const stampY = 1564;
+    const stampX = W - marginX - stampSize;
+    const stampY = 1598;
     const vermilion = '#C1493B';
+    const sealInkPaper = '#F6F2EA';
     ctx.save();
     ctx.translate(stampX + stampSize / 2, stampY + stampSize / 2);
-    ctx.rotate(-0.045);
+    ctx.rotate(-0.04);
 
     const half = stampSize / 2;
-    ctx.strokeStyle = vermilion;
-    ctx.lineWidth = 4.2;
-    ctx.strokeRect(-half, -half, stampSize, stampSize);
+    // 饱满实色朱砂印底
+    ctx.fillStyle = vermilion;
+    ctx.beginPath();
+    ctx.roundRect(-half, -half, stampSize, stampSize, 6);
+    ctx.fill();
 
-    ctx.strokeStyle = 'rgba(193, 73, 59, 0.52)';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(-half + 7, -half + 7, stampSize - 14, stampSize - 14);
+    // 清晰暖米白内框
+    ctx.strokeStyle = sealInkPaper;
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(-half + 8, -half + 8, stampSize - 16, stampSize - 16);
 
     // 竖向中缝细线
     ctx.beginPath();
-    ctx.moveTo(0, -half + 10);
-    ctx.lineTo(0, half - 10);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(193, 73, 59, 0.35)';
+    ctx.moveTo(0, -half + 12);
+    ctx.lineTo(0, half - 12);
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(246, 242, 234, 0.62)';
     ctx.stroke();
 
-    // 传统右起竖排 2×2：人文 / 气象
+    // 传统右起竖排 2×2 清晰篆刻字：人文 / 气象
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 30px ${serifStack}`;
-    ctx.fillStyle = vermilion;
-    ctx.fillText('人', 22, -19);
-    ctx.fillText('文', 22, 21);
-    ctx.fillText('气', -22, -19);
-    ctx.fillText('象', -22, 21);
-
-    // 确定性纸面斑驳留白颗粒，模拟实体朱砂印泥肌理
-    ctx.fillStyle = rgbStr(palette.paper, 0.65);
-    for (let s = 0; s < 95; s++) {
-      const sx = ((s * 37 + 11) % (stampSize - 4)) - half + 2;
-      const sy = ((s * 59 + 23) % (stampSize - 4)) - half + 2;
-      const sw = (s % 4 === 0) ? 2.6 : 1.5;
-      const sh = (s % 3 === 0) ? 2.2 : 1.4;
-      ctx.fillRect(sx, sy, sw, sh);
-    }
+    ctx.font = `700 31px ${serifStack}`;
+    ctx.fillStyle = sealInkPaper;
+    ctx.fillText('人', 21, -18);
+    ctx.fillText('文', 21, 20);
+    ctx.fillText('气', -21, -18);
+    ctx.fillText('象', -21, 20);
     ctx.restore();
 
     // 导出真实 <img> DataURL（支持微信长按保存，容错本地 file:// 安全限制）

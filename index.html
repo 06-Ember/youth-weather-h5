@@ -3,23 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f3f0e8" />
+  <meta name="theme-color" content="#f6f2ea" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>青年情绪气象台 · SIT 人文学院</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- 纸张微噪点与印章肌理 SVG 滤镜（零外链内联） -->
+  <!-- 纸张微噪点 SVG 滤镜（零外链内联） -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <filter id="paperGrainFilter">
       <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
       <feColorMatrix type="saturate" values="0" />
-    </filter>
-    <filter id="sealDistressFilter" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" result="noise" />
-      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.35 1.18" in="noise" result="mask" />
-      <feComposite in="SourceGraphic" in2="mask" operator="in" />
     </filter>
   </svg>
 
@@ -47,7 +42,7 @@
                   <line x1="100" y1="124" x2="100" y2="31" stroke="#24201c" stroke-width="1.5" stroke-linecap="round" />
                   <polygon points="100,24 97.4,35 100,32.5 102.6,35" fill="#7a5333" />
                   <circle cx="100" cy="124" r="2.4" fill="#24201c" />
-                  <circle cx="100" cy="100" r="4.8" fill="#f3f0e8" stroke="#24201c" stroke-width="1.5" />
+                  <circle cx="100" cy="100" r="4.8" fill="#f6f2ea" stroke="#24201c" stroke-width="1.5" />
                   <circle cx="100" cy="100" r="2" fill="#7a5333" />
                 </svg>
               </div>
@@ -81,15 +76,13 @@
             <p class="colophon-text">上海应用技术大学 · 人文学院</p>
             <span class="vermilion-seal" aria-label="人文气象印章" title="人文气象">
               <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="seal-svg">
-                <g filter="url(#sealDistressFilter)">
-                  <rect x="2" y="2" width="40" height="40" rx="2" stroke="#C1493B" stroke-width="2.2" />
-                  <rect x="5" y="5" width="34" height="34" rx="1" stroke="#C1493B" stroke-width="0.7" stroke-opacity="0.55" />
-                  <line x1="22" y1="6" x2="22" y2="38" stroke="#C1493B" stroke-width="0.6" stroke-opacity="0.35" />
-                  <text x="31" y="18.5" text-anchor="middle" fill="#C1493B" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>人</text>
-                  <text x="31" y="33.5" text-anchor="middle" fill="#C1493B" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>文</text>
-                  <text x="13" y="18.5" text-anchor="middle" fill="#C1493B" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>气</text>
-                  <text x="13" y="33.5" text-anchor="middle" fill="#C1493B" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>象</text>
-                </g>
+                <rect x="1.5" y="1.5" width="41" height="41" rx="2.5" fill="#C1493B" />
+                <rect x="4.5" y="4.5" width="35" height="35" rx="1" stroke="#F6F2EA" stroke-width="1.2" />
+                <line x1="22" y1="6.5" x2="22" y2="37.5" stroke="#F6F2EA" stroke-width="0.75" stroke-opacity="0.6" />
+                <text x="30.8" y="18.8" text-anchor="middle" fill="#F6F2EA" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>人</text>
+                <text x="30.8" y="33.4" text-anchor="middle" fill="#F6F2EA" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>文</text>
+                <text x="13.2" y="18.8" text-anchor="middle" fill="#F6F2EA" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>气</text>
+                <text x="13.2" y="33.4" text-anchor="middle" fill="#F6F2EA" font-size="11.5" font-weight="700" font-family='"Songti SC","STSong","Noto Serif SC",Georgia,serif'>象</text>
               </svg>
             </span>
           </div>
@@ -136,13 +129,21 @@
                 <svg viewBox="0 0 144 82" fill="none" xmlns="http://www.w3.org/2000/svg" class="arc-gauge-svg">
                   <defs>
                     <linearGradient id="arcMoodGrad" x1="16" y1="70" x2="128" y2="70" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#9cb2c9" stop-opacity="0.72" />
-                      <stop offset="50%" stop-color="#e5dfd2" stop-opacity="0.58" />
-                      <stop offset="100%" stop-color="#e6c399" stop-opacity="0.76" />
+                      <stop offset="0%" stop-color="#87a6c2" stop-opacity="0.84" />
+                      <stop offset="32%" stop-color="#b4c5d2" stop-opacity="0.68" />
+                      <stop offset="56%" stop-color="#ede3d2" stop-opacity="0.66" />
+                      <stop offset="82%" stop-color="#e5ba88" stop-opacity="0.82" />
+                      <stop offset="100%" stop-color="#d89660" stop-opacity="0.9" />
                     </linearGradient>
+                    <radialGradient id="arcInnerGlow" cx="72" cy="70" r="56" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f6f2ea" stop-opacity="0.58" />
+                      <stop offset="72%" stop-color="#f6f2ea" stop-opacity="0.14" />
+                      <stop offset="100%" stop-color="#f6f2ea" stop-opacity="0" />
+                    </radialGradient>
                   </defs>
-                  <!-- 半圆温润渐变盘底 -->
+                  <!-- 半圆水彩雾蓝/暖橘渐变盘底 -->
                   <path d="M 16 70 A 56 56 0 0 1 128 70 Z" fill="url(#arcMoodGrad)" />
+                  <path d="M 16 70 A 56 56 0 0 1 128 70 Z" fill="url(#arcInnerGlow)" />
                   <!-- 内圈细弧线 -->
                   <path d="M 28 70 A 44 44 0 0 1 116 70" stroke="rgba(24,24,23,0.16)" stroke-width="0.9" stroke-dasharray="2 2.5" />
                   <!-- 精细半圆放射刻度线 -->
@@ -167,7 +168,7 @@
                   <!-- 随滑块实时旋转的仪表指针（围绕底部圆心 72,70 旋转 -80°~+80°） -->
                   <g id="arcNeedleGroup" transform="rotate(8 72 70)">
                     <line x1="72" y1="70" x2="72" y2="22" stroke="#22201e" stroke-width="2" stroke-linecap="round" />
-                    <circle cx="72" cy="20" r="4.8" fill="var(--accent)" stroke="#f3f0e8" stroke-width="1.3" />
+                    <circle cx="72" cy="20" r="4.8" fill="var(--accent)" stroke="#f6f2ea" stroke-width="1.4" />
                   </g>
                   <circle cx="72" cy="70" r="3.8" fill="#22201e" />
                 </svg>
@@ -316,45 +317,53 @@
           <span class="progress-rule"></span>
         </div>
 
-        <div class="step-body">
-          <div class="mood-summary-bar" id="step3SummaryPill">
-            <span class="summary-mark" aria-hidden="true"></span>
-            <span id="step3SummaryText">赶工冲刺 · 云缝透亮 · 晴空 61%</span>
-          </div>
+        <div class="step-body step3-body">
+          <article class="letter-sheet" aria-label="手记信笺">
+            <div class="letter-ribbon" aria-hidden="true"></div>
 
-          <div class="editorial-form">
-            <div class="field-group">
-              <label class="field-label" for="nicknameInput">署名</label>
-              <input
-                type="text"
-                id="nicknameInput"
-                class="text-input"
-                maxlength="16"
-                placeholder="青年观测员"
-                autocomplete="off"
-              />
+            <div class="letter-header">
+              <div class="mood-summary-bar" id="step3SummaryPill">
+                <span class="summary-mark" aria-hidden="true"></span>
+                <span id="step3SummaryText">赶工冲刺 · 云缝透亮 · 晴空 61%</span>
+              </div>
+              <button type="button" class="btn-outline-sm" id="shuffleQuoteBtn">
+                <span>换一句</span>
+              </button>
             </div>
 
-            <div class="field-group">
-              <div class="field-label-row">
-                <label class="field-label" for="messageInput">今日短句</label>
-                <button type="button" class="btn-outline-sm" id="shuffleQuoteBtn">
-                  <span>换一句</span>
-                </button>
+            <div class="letter-note-section">
+              <label class="letter-kicker" for="messageInput">OBSERVATION NOTE · 今日手记</label>
+              <div class="letter-quote-wrap">
+                <span class="letter-quote-mark" aria-hidden="true">“</span>
+                <textarea
+                  id="messageInput"
+                  class="letter-textarea"
+                  rows="5"
+                  maxlength="60"
+                  placeholder="写一句今天的真实状态，或点右上角换一句。"
+                ></textarea>
               </div>
-              <textarea
-                id="messageInput"
-                class="text-area"
-                rows="4"
-                maxlength="60"
-                placeholder="写一句今天的真实状态，或点右上角换一句。"
-              ></textarea>
               <div class="field-meta">
                 <span class="field-tip">将印在明信片正文区</span>
                 <span class="char-counter" id="charCounter">0 / 60</span>
               </div>
             </div>
-          </div>
+
+            <div class="letter-sign-row">
+              <label class="letter-sign-label" for="nicknameInput">署名</label>
+              <div class="letter-sign-field">
+                <span class="letter-sign-dash" aria-hidden="true">——</span>
+                <input
+                  type="text"
+                  id="nicknameInput"
+                  class="letter-sign-input"
+                  maxlength="16"
+                  placeholder="青年观测员"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </article>
         </div>
 
         <footer class="step-footer step-footer--inner">
