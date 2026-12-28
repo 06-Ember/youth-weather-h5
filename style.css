@@ -221,9 +221,63 @@ body {
   pointer-events: none;
 }
 
+.compass-optics-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.compass-astro-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: 50% 50%;
+  animation: astroRingSpin 52s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.compass-radar-sweep {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  opacity: 0.11;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 282deg,
+    rgba(190, 140, 86, 0.35) 332deg,
+    rgba(166, 110, 62, 0.95) 358deg,
+    transparent 360deg
+  );
+  transform-origin: 50% 50%;
+  animation: radarSweepSpin 18s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+#step1.is-active .compass-astro-ring,
+#step1.is-active .compass-radar-sweep {
+  animation-play-state: running;
+}
+
+@keyframes astroRingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes radarSweepSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .compass-needle-layer {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   transform: rotate(var(--needle-deg, 66deg));
   transform-origin: 50% 50%;
@@ -390,6 +444,8 @@ body {
 }
 
 .btn-primary--cover {
+  position: relative;
+  overflow: hidden;
   height: 58px;
   flex-direction: column;
   gap: 3px;
@@ -397,6 +453,49 @@ body {
   background-color: var(--ink-deep);
   border-color: var(--ink-deep);
   box-shadow: inset 0 0 0 1px rgba(243, 240, 232, 0.14);
+}
+
+.btn-primary--cover::after {
+  content: "";
+  position: absolute;
+  inset: -40% -35%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 44%,
+    rgba(246, 242, 234, 0.05) 47.5%,
+    rgba(246, 242, 234, 0.16) 50%,
+    rgba(246, 242, 234, 0.05) 52.5%,
+    transparent 56%
+  );
+  transform: translate3d(-75%, 0, 0);
+  opacity: 0;
+  animation: coverBtnSheen 4.6s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+#step1.is-active .btn-primary--cover::after {
+  animation-play-state: running;
+}
+
+@keyframes coverBtnSheen {
+  0% {
+    transform: translate3d(-75%, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  24% {
+    transform: translate3d(75%, 0, 0);
+    opacity: 1;
+  }
+  28%,
+  100% {
+    transform: translate3d(75%, 0, 0);
+    opacity: 0;
+  }
 }
 
 .btn-cover-main {
@@ -814,6 +913,68 @@ body {
   color: var(--ink);
 }
 
+/* Step 2 选中态场景图标专属微动（未选中保持完全静止） */
+.icon-ddl-hand {
+  transform-origin: 9px 10px;
+}
+
+.icon-sun-rays {
+  transform-origin: 9px 9px;
+}
+
+#step2.is-active .scenario-ddl.is-selected .icon-ddl-hand {
+  animation: ddlHandTick 2.2s cubic-bezier(0.34, 1.3, 0.64, 1) infinite;
+}
+
+#step2.is-active .scenario-study.is-selected .scenario-icon {
+  transform-origin: 50% 45%;
+  animation: studyMoonSway 4.2s ease-in-out infinite;
+}
+
+#step2.is-active .scenario-dopamine.is-selected .icon-sun-rays {
+  animation: sunRaysSpin 16s linear infinite;
+}
+
+#step2.is-active .scenario-breeze.is-selected .icon-breeze-1 {
+  animation: breezeFlow 3s ease-in-out infinite;
+}
+
+#step2.is-active .scenario-breeze.is-selected .icon-breeze-2 {
+  animation: breezeFlow 3s ease-in-out 0.45s infinite;
+}
+
+#step2.is-active .scenario-breeze.is-selected .icon-breeze-3 {
+  animation: breezeFlow 3s ease-in-out 0.9s infinite;
+}
+
+@keyframes ddlHandTick {
+  0%, 62%, 100% { transform: rotate(0deg); }
+  72% { transform: rotate(18deg); }
+  82% { transform: rotate(12deg); }
+  90% { transform: rotate(14deg); }
+}
+
+@keyframes studyMoonSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes sunRaysSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes breezeFlow {
+  0%, 100% {
+    transform: translate3d(-0.8px, 0, 0);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate3d(1.1px, 0, 0);
+    opacity: 1;
+  }
+}
+
 .scenario-name {
   font-family: var(--font-serif);
   font-size: 15.5px;
@@ -950,14 +1111,34 @@ body {
   overflow: hidden;
 }
 
-/* 顶部随当前场景联动的低饱和莫兰迪细色带 */
+/* 顶部随当前场景联动的低饱和莫兰迪细色带（水彩流光呼吸） */
 .letter-ribbon {
   height: 6px;
   width: 100%;
-  background: linear-gradient(90deg, var(--ribbon-color) 0%, var(--accent) 100%);
-  opacity: 0.82;
+  background: linear-gradient(
+    90deg,
+    var(--ribbon-color) 0%,
+    var(--accent) 26%,
+    var(--ribbon-color) 50%,
+    rgba(244, 238, 226, 0.92) 64%,
+    var(--accent) 82%,
+    var(--ribbon-color) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 0% 50%;
+  opacity: 0.84;
   flex-shrink: 0;
-  transition: background 0.4s ease;
+  animation: ribbonWatercolorFlow 11s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+#step3.is-active .letter-ribbon {
+  animation-play-state: running;
+}
+
+@keyframes ribbonWatercolorFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
 }
 
 .letter-header {
@@ -1175,7 +1356,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 8px;
+  padding: 8px 10px 8px;
+  perspective: 920px;
   overflow: hidden;
 }
 
@@ -1191,6 +1373,7 @@ body {
 }
 
 .postcard-frame {
+  position: relative;
   height: 100%;
   max-width: 100%;
   aspect-ratio: 3 / 5;
@@ -1201,7 +1384,64 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
   will-change: transform, opacity;
+}
+
+.postcard-frame.is-tilting {
+  transition: transform 0.08s ease-out, box-shadow 0.2s ease-out;
+  box-shadow: 0 14px 30px rgba(34, 32, 30, 0.16);
+}
+
+.postcard-foil-sheen {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--sheen-opacity, 0);
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(255, 252, 244, 0.08) 44%,
+    rgba(255, 248, 232, 0.28) 50%,
+    rgba(255, 252, 244, 0.08) 56%,
+    transparent 66%
+  );
+  transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
+  transition: opacity 0.34s ease, transform 0.12s ease-out;
+  mix-blend-mode: soft-light;
+  will-change: transform, opacity;
+}
+
+@keyframes mobilePostcardBreathe {
+  0%, 100% {
+    transform: rotateX(0.8deg) rotateY(-2deg);
+  }
+  50% {
+    transform: rotateX(-0.8deg) rotateY(2deg);
+  }
+}
+
+@keyframes mobileFoilDrift {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(-16%, -6%, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(16%, 6%, 0);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  #step4.is-active .postcard-slot-wrap:not(.is-printing) .postcard-frame {
+    animation: mobilePostcardBreathe 7.2s ease-in-out infinite;
+  }
+
+  #step4.is-active .postcard-slot-wrap:not(.is-printing) .postcard-foil-sheen {
+    animation: mobileFoilDrift 7.2s ease-in-out infinite;
+  }
 }
 
 .postcard-img {
@@ -1458,6 +1698,16 @@ body {
   }
 
   .compass-needle-svg,
+  .compass-astro-ring,
+  .compass-radar-sweep,
+  .btn-primary--cover::after,
+  .letter-ribbon,
+  .scenario-icon,
+  .icon-ddl-hand,
+  .icon-sun-rays,
+  .icon-breeze-line,
+  .postcard-frame,
+  .postcard-foil-sheen,
   #step1.is-active .masthead,
   #step1.is-active .cover-plate,
   #step1.is-active .cover-copy,

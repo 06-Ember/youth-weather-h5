@@ -37,6 +37,19 @@
           <figure class="cover-plate" aria-label="等高线气象罗盘插图">
             <div class="compass-stage compass-stage--cover">
               <img id="coverDialImg" src="" alt="等高线气象罗盘" class="compass-img" />
+              <div class="compass-optics-layer" aria-hidden="true">
+                <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="compass-astro-ring">
+                  <circle cx="100" cy="100" r="89" stroke="#24201c" stroke-opacity="0.34" stroke-width="0.5" vector-effect="non-scaling-stroke" stroke-dasharray="2.5 5.5" />
+                  <circle cx="100" cy="100" r="83.5" stroke="#7a5333" stroke-opacity="0.22" stroke-width="0.5" vector-effect="non-scaling-stroke" stroke-dasharray="1 7" />
+                  <g stroke="#24201c" stroke-opacity="0.38" stroke-width="0.6" vector-effect="non-scaling-stroke">
+                    <line x1="100" y1="8.5" x2="100" y2="13.5" />
+                    <line x1="191.5" y1="100" x2="186.5" y2="100" />
+                    <line x1="100" y1="191.5" x2="100" y2="186.5" />
+                    <line x1="8.5" y1="100" x2="13.5" y2="100" />
+                  </g>
+                </svg>
+                <div class="compass-radar-sweep"></div>
+              </div>
               <div class="compass-needle-layer" id="coverNeedleLayer" aria-hidden="true">
                 <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="compass-needle-svg">
                   <line x1="100" y1="124" x2="100" y2="31" stroke="#24201c" stroke-width="1.5" stroke-linecap="round" />
@@ -212,7 +225,8 @@
                   <span class="scenario-index">01</span>
                   <svg class="scenario-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <circle cx="9" cy="10" r="5.5" stroke="currentColor" stroke-width="1.15" />
-                    <path d="M7.2 2.6H10.8M9 2.6V4.5M9 10V7.1M9 10L11 11.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path d="M7.2 2.6H10.8M9 2.6V4.5" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path class="icon-ddl-hand" d="M9 10V7.1M9 10L11 11.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
                   </svg>
                 </span>
                 <span class="scenario-name">赶工冲刺</span>
@@ -233,7 +247,7 @@
                   <span class="scenario-index">03</span>
                   <svg class="scenario-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.15" />
-                    <path d="M9 2.4V4.2M9 13.8V15.6M2.4 9H4.2M13.8 9H15.6M4.3 4.3L5.6 5.6M12.4 12.4L13.7 13.7M13.7 4.3L12.4 5.6M5.6 12.4L4.3 13.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+                    <path class="icon-sun-rays" d="M9 2.4V4.2M9 13.8V15.6M2.4 9H4.2M13.8 9H15.6M4.3 4.3L5.6 5.6M12.4 12.4L13.7 13.7M13.7 4.3L12.4 5.6M5.6 12.4L4.3 13.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
                   </svg>
                 </span>
                 <span class="scenario-name">状态在线</span>
@@ -243,9 +257,9 @@
                 <span class="scenario-top-row">
                   <span class="scenario-index">04</span>
                   <svg class="scenario-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M2.6 6.8H11.5C12.8 6.8 13.6 6 13.6 5C13.6 4 12.8 3.3 11.8 3.3C11 3.3 10.4 3.8 10.2 4.4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
-                    <path d="M2.6 9.8H14.2C15.2 9.8 15.8 10.4 15.8 11.3C15.8 12.2 15.1 12.9 14.1 12.9C13.3 12.9 12.7 12.4 12.5 11.8" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
-                    <path d="M2.6 12.8H8.6" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path class="icon-breeze-line icon-breeze-1" d="M2.6 6.8H11.5C12.8 6.8 13.6 6 13.6 5C13.6 4 12.8 3.3 11.8 3.3C11 3.3 10.4 3.8 10.2 4.4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path class="icon-breeze-line icon-breeze-2" d="M2.6 9.8H14.2C15.2 9.8 15.8 10.4 15.8 11.3C15.8 12.2 15.1 12.9 14.1 12.9C13.3 12.9 12.7 12.4 12.5 11.8" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path class="icon-breeze-line icon-breeze-3" d="M2.6 12.8H8.6" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
                   </svg>
                 </span>
                 <span class="scenario-name">出门透气</span>
@@ -417,6 +431,7 @@
             <div class="postcard-slot-rail" aria-hidden="true"></div>
             <div class="postcard-frame" id="postcardFrame">
               <img id="postcardImage" class="postcard-img" alt="青年情绪气象明信片" />
+              <div class="postcard-foil-sheen" aria-hidden="true"></div>
             </div>
           </div>
           <p class="save-hint">微信内可长按上方明信片，直接保存到相册</p>

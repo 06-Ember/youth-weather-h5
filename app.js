@@ -154,6 +154,7 @@
     generatePostcardBtn: document.getElementById('generatePostcardBtn'),
     postcardCanvas: document.getElementById('postcardCanvas'),
     postcardSlotWrap: document.getElementById('postcardSlotWrap'),
+    postcardFrame: document.getElementById('postcardFrame'),
     postcardImage: document.getElementById('postcardImage'),
     downloadBtn: document.getElementById('downloadBtn'),
     restartBtn: document.getElementById('restartBtn'),
@@ -414,13 +415,16 @@
     ctx.stroke();
     ctx.restore();
 
-    // 1px 墨线气压波形（两端柔化包络，模拟机械气压记录纸带）
+    // 1px 墨线气压波形（左端柔化、右端衔接近实时记录仪针尖）
     const palette = getInterpolatedPalette(state.scenario, state.currentValue);
-    ctx.beginPath();
+    const penX = Math.max(12, waveW - 6);
     const stepPx = 2;
-    for (let x = 0; x <= waveW; x += stepPx) {
-      const u = x / waveW;
-      const env = Math.sin(u * Math.PI);
+    let penY = midY;
+
+    ctx.beginPath();
+    for (let x = 0; x <= penX; x += stepPx) {
+      const u = x / penX;
+      const env = Math.sin(u * Math.PI * 0.82);
       const theta = u * Math.PI * 2 * state.waveCycles + state.wavePhase;
       const yOffset =
         (Math.sin(theta) + state.waveHarmonic * Math.sin(theta * 2.15 - state.wavePhase * 0.6)) *
@@ -428,12 +432,34 @@
       const y = midY + yOffset;
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
+      penY = y;
     }
     ctx.strokeStyle = rgbStr(palette.accent, 0.78);
     ctx.lineWidth = 1;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.stroke();
+
+    // 最右端记录仪朱砂笔尖 + 微弱呼吸光晕
+    const pulse = isStatic ? 0.5 : 0.5 + 0.5 * Math.sin(state.wavePhase * 1.9);
+    const haloR = 4.2 + pulse * 2.4;
+    const haloGrad = ctx.createRadialGradient(penX, penY, 0.6, penX, penY, haloR);
+    haloGrad.addColorStop(0, `rgba(193, 73, 59, ${(0.24 + pulse * 0.16).toFixed(3)})`);
+    haloGrad.addColorStop(1, 'rgba(193, 73, 59, 0)');
+    ctx.beginPath();
+    ctx.arc(penX, penY, haloR, 0, Math.PI * 2);
+    ctx.fillStyle = haloGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(penX, penY, 2.1, 0, Math.PI * 2);
+    ctx.fillStyle = '#C1493B';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(penX, penY, 0.85, 0, Math.PI * 2);
+    ctx.fillStyle = '#181817';
+    ctx.fill();
   }
 
   function startWaveLoop() {
@@ -461,6 +487,17 @@
   }
 
   // 步骤切换（带方向纸页转场 + Step 2 波形自动启停 + Step 4 出纸显影）
+  let printEndTimer = null;
+  function resetPostcardTilt() {
+    if (!el.postcardFrame) return;
+    el.postcardFrame.classList.remove('is-tilting');
+    el.postcardFrame.style.setProperty('--tilt-rx', '0deg');
+    el.postcardFrame.style.setProperty('--tilt-ry', '0deg');
+    el.postcardFrame.style.setProperty('--sheen-x', '0%');
+    el.postcardFrame.style.setProperty('--sheen-y', '0%');
+    el.postcardFrame.style.setProperty('--sheen-opacity', '0');
+  }
+
   function goToStep(stepNum) {
     const prevStep = state.step;
     const isForward = stepNum >= prevStep;
@@ -486,12 +523,24 @@
       stopWaveLoop();
     }
 
+    if (printEndTimer) {
+      clearTimeout(printEndTimer);
+      printEndTimer = null;
+    }
     if (stepNum === 4 && el.postcardSlotWrap) {
+      resetPostcardTilt();
       el.postcardSlotWrap.classList.remove('is-printing');
       if (!prefersReducedMotion) {
         void el.postcardSlotWrap.offsetWidth;
         el.postcardSlotWrap.classList.add('is-printing');
+        // 出纸动画落定后移除 is-printing，释放 .postcard-frame 的 3D 视差微倾变换
+        printEndTimer = setTimeout(() => {
+          el.postcardSlotWrap.classList.remove('is-printing');
+          printEndTimer = null;
+        }, 850);
       }
+    } else {
+      resetPostcardTilt();
     }
   }
 
@@ -953,6 +1002,27 @@
     });
 
     el.downloadBtn.addEventListener('click', downloadPostcard);
+
+    // Step 4 PC 端实体纸卡 3D 微倾（±5°）+ 特种纸扫光联动（仅响应鼠标，不干扰移动端长按）
+    if (el.postcardFrame && !prefersReducedMotion) {
+      el.postcardFrame.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || state.step !== 4) return;
+        if (el.postcardSlotWrap && el.postcardSlotWrap.classList.contains('is-printing')) return;
+        const rect = el.postcardFrame.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+        el.postcardFrame.classList.add('is-tilting');
+        el.postcardFrame.style.setProperty('--tilt-rx', `${(-ny * 4.8).toFixed(2)}deg`);
+        el.postcardFrame.style.setProperty('--tilt-ry', `${(nx * 5.2).toFixed(2)}deg`);
+        el.postcardFrame.style.setProperty('--sheen-x', `${(nx * 24).toFixed(1)}%`);
+        el.postcardFrame.style.setProperty('--sheen-y', `${(ny * 16).toFixed(1)}%`);
+        el.postcardFrame.style.setProperty('--sheen-opacity', '1');
+      });
+
+      el.postcardFrame.addEventListener('pointerleave', resetPostcardTilt);
+      el.postcardFrame.addEventListener('pointercancel', resetPostcardTilt);
+    }
 
     el.restartBtn.addEventListener('click', () => {
       state.scenario = 'ddl';
