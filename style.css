@@ -1094,11 +1094,13 @@ body {
 /* ==================== Step 3: 实体信笺 / 手记 ==================== */
 .step3-body {
   justify-content: stretch;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .letter-sheet {
   position: relative;
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -1170,8 +1172,7 @@ body {
 }
 
 .letter-note-section {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   padding: 16px 18px 12px;
@@ -1189,8 +1190,8 @@ body {
 
 .letter-quote-wrap {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: 96px;
   display: flex;
   flex-direction: column;
   padding-top: 4px;
@@ -1217,7 +1218,7 @@ body {
   z-index: 1;
   width: 100%;
   flex: 1;
-  min-height: 136px;
+  min-height: 96px;
   padding: 4px 2px 0;
   border: none;
   outline: none;
@@ -1679,6 +1680,46 @@ body {
 
   .pressure-wave-canvas {
     height: 20px;
+  }
+}
+
+/* 窄屏移动端：完整显示底部英文落款不截断 */
+@media (max-width: 420px) {
+  .en-colophon {
+    font-size: 8px;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* 软键盘弹出（视口被压矮）时紧凑化 Step 3，避免重叠并释放输入空间 */
+@media (max-height: 580px) {
+  #step3 {
+    padding: 10px 18px 10px;
+  }
+
+  #step3 .step-progress {
+    margin-bottom: 8px;
+  }
+
+  #step3 .step-footer {
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  #step3 .en-colophon {
+    display: none;
+  }
+
+  .letter-header {
+    padding: 10px 16px;
+  }
+
+  .letter-note-section {
+    padding: 10px 16px 8px;
+  }
+
+  .letter-sign-row {
+    padding: 10px 16px 12px;
   }
 }
 
