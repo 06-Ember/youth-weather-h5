@@ -1092,7 +1092,12 @@ body {
 }
 
 /* ==================== Step 3: 实体信笺 / 手记 ==================== */
+#step3 {
+  min-height: 0;
+}
+
 .step3-body {
+  min-height: 0;
   justify-content: stretch;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -1173,10 +1178,11 @@ body {
 
 .letter-note-section {
   flex: 1 0 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 16px 18px 12px;
-  gap: 8px;
+  gap: 10px;
 }
 
 .letter-kicker {
@@ -1219,7 +1225,8 @@ body {
   width: 100%;
   flex: 1;
   min-height: 96px;
-  padding: 4px 2px 0;
+  padding: 4px 2px 6px;
+  overflow-y: auto;
   border: none;
   outline: none;
   resize: none;
@@ -1270,10 +1277,13 @@ body {
 }
 
 .field-meta {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
   font-size: 11px;
   color: var(--ink-muted);
   flex-shrink: 0;
@@ -1395,6 +1405,11 @@ body {
   box-shadow: 0 14px 30px rgba(34, 32, 30, 0.16);
 }
 
+.postcard-frame.is-save-hint {
+  box-shadow: 0 0 0 3px rgba(53, 91, 128, 0.28), 0 14px 30px rgba(34, 32, 30, 0.18);
+  border-color: var(--accent);
+}
+
 .postcard-foil-sheen {
   position: absolute;
   inset: -25%;
@@ -1417,30 +1432,30 @@ body {
 
 @keyframes mobilePostcardBreathe {
   0%, 100% {
-    transform: rotateX(0.8deg) rotateY(-2deg);
+    transform: rotateX(1.3deg) rotateY(-3.2deg);
   }
   50% {
-    transform: rotateX(-0.8deg) rotateY(2deg);
+    transform: rotateX(-1.3deg) rotateY(3.2deg);
   }
 }
 
 @keyframes mobileFoilDrift {
   0%, 100% {
-    opacity: 0.45;
-    transform: translate3d(-16%, -6%, 0);
+    opacity: 0.62;
+    transform: translate3d(-20%, -8%, 0);
   }
   50% {
-    opacity: 0.85;
-    transform: translate3d(16%, 6%, 0);
+    opacity: 1;
+    transform: translate3d(20%, 8%, 0);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
-  #step4.is-active .postcard-slot-wrap:not(.is-printing) .postcard-frame {
+  #step4.is-active .postcard-slot-wrap:not(.is-printing) .postcard-frame:not(.is-tilting) {
     animation: mobilePostcardBreathe 7.2s ease-in-out infinite;
   }
 
-  #step4.is-active .postcard-slot-wrap:not(.is-printing) .postcard-foil-sheen {
+  #step4.is-active .postcard-slot-wrap:not(.is-printing) .postcard-frame:not(.is-tilting) .postcard-foil-sheen {
     animation: mobileFoilDrift 7.2s ease-in-out infinite;
   }
 }

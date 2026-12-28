@@ -950,8 +950,23 @@
     }
   }
 
+  let saveHintTimer = null;
   function downloadPostcard() {
     if (!state.postcardDataUrl) return;
+    const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+    if (isWeChat) {
+      showToast('请直接长按上方明信片，选择「保存图片」');
+      if (el.postcardFrame) {
+        el.postcardFrame.classList.remove('is-save-hint');
+        void el.postcardFrame.offsetWidth;
+        el.postcardFrame.classList.add('is-save-hint');
+        clearTimeout(saveHintTimer);
+        saveHintTimer = setTimeout(() => {
+          el.postcardFrame.classList.remove('is-save-hint');
+        }, 1400);
+      }
+      return;
+    }
     const link = document.createElement('a');
     link.href = state.postcardDataUrl;
     link.download = `青年情绪气象明信片_${state.dateInfo.fileStamp}.png`;
@@ -1003,25 +1018,39 @@
 
     el.downloadBtn.addEventListener('click', downloadPostcard);
 
-    // Step 4 PC 端实体纸卡 3D 微倾（±5°）+ 特种纸扫光联动（仅响应鼠标，不干扰移动端长按）
+    // Step 4 实体纸卡 3D 微倾 + 特种纸扫光（触摸全 passive，不拦截微信长按保存）
     if (el.postcardFrame && !prefersReducedMotion) {
-      el.postcardFrame.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch' || state.step !== 4) return;
+      const applyPostcardTilt = (clientX, clientY, maxTiltX, maxTiltY) => {
+        if (state.step !== 4) return;
         if (el.postcardSlotWrap && el.postcardSlotWrap.classList.contains('is-printing')) return;
         const rect = el.postcardFrame.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
-        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+        const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
         el.postcardFrame.classList.add('is-tilting');
-        el.postcardFrame.style.setProperty('--tilt-rx', `${(-ny * 4.8).toFixed(2)}deg`);
-        el.postcardFrame.style.setProperty('--tilt-ry', `${(nx * 5.2).toFixed(2)}deg`);
+        el.postcardFrame.style.setProperty('--tilt-rx', `${(-ny * maxTiltX).toFixed(2)}deg`);
+        el.postcardFrame.style.setProperty('--tilt-ry', `${(nx * maxTiltY).toFixed(2)}deg`);
         el.postcardFrame.style.setProperty('--sheen-x', `${(nx * 24).toFixed(1)}%`);
         el.postcardFrame.style.setProperty('--sheen-y', `${(ny * 16).toFixed(1)}%`);
         el.postcardFrame.style.setProperty('--sheen-opacity', '1');
+      };
+
+      el.postcardFrame.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        applyPostcardTilt(e.clientX, e.clientY, 4.8, 5.2);
       });
 
       el.postcardFrame.addEventListener('pointerleave', resetPostcardTilt);
       el.postcardFrame.addEventListener('pointercancel', resetPostcardTilt);
+
+      const handleTouchTilt = (e) => {
+        if (e.touches.length !== 1) return;
+        applyPostcardTilt(e.touches[0].clientX, e.touches[0].clientY, 6, 6);
+      };
+      el.postcardFrame.addEventListener('touchstart', handleTouchTilt, { passive: true });
+      el.postcardFrame.addEventListener('touchmove', handleTouchTilt, { passive: true });
+      el.postcardFrame.addEventListener('touchend', resetPostcardTilt, { passive: true });
+      el.postcardFrame.addEventListener('touchcancel', resetPostcardTilt, { passive: true });
     }
 
     el.restartBtn.addEventListener('click', () => {
