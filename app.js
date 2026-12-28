@@ -81,6 +81,15 @@
   ];
 
   const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 各场景实时气压波形特征（基础波数、振幅比例、二次谐波权重）
+  const WAVE_PROFILES = {
+    ddl: { cycles: 3.6, amp: 0.78, harmonic: 0.34, speed: 0.036 },
+    study: { cycles: 2.1, amp: 0.44, harmonic: 0.16, speed: 0.022 },
+    dopamine: { cycles: 3.0, amp: 0.68, harmonic: 0.24, speed: 0.032 },
+    breeze: { cycles: 1.7, amp: 0.52, harmonic: 0.12, speed: 0.025 }
+  };
 
   const state = {
     step: 1,
@@ -89,6 +98,14 @@
     currentValue: 55,
     needleAngle: 66,
     targetNeedleAngle: 66,
+    arcAngle: 2,
+    arcVelocity: 0,
+    targetArcAngle: 2,
+    wavePhase: 0,
+    waveCycles: 3.2,
+    waveAmp: 0.65,
+    waveHarmonic: 0.28,
+    waveSpeed: 0.03,
     quoteIndex: -1,
     postcardDataUrl: '',
     dateInfo: getTodayInfo()
@@ -122,6 +139,8 @@
     metricPressure: document.getElementById('metricPressure'),
     metricVisibility: document.getElementById('metricVisibility'),
     metricClarity: document.getElementById('metricClarity'),
+    pressureWaveCanvas: document.getElementById('pressureWaveCanvas'),
+    waveFreqText: document.getElementById('waveFreqText'),
     scenarioHint: document.getElementById('scenarioHint'),
     scenarioBtns: document.querySelectorAll('.scenario-btn'),
     weatherSlider: document.getElementById('weatherSlider'),
@@ -134,6 +153,7 @@
     shuffleQuoteBtn: document.getElementById('shuffleQuoteBtn'),
     generatePostcardBtn: document.getElementById('generatePostcardBtn'),
     postcardCanvas: document.getElementById('postcardCanvas'),
+    postcardSlotWrap: document.getElementById('postcardSlotWrap'),
     postcardImage: document.getElementById('postcardImage'),
     downloadBtn: document.getElementById('downloadBtn'),
     restartBtn: document.getElementById('restartBtn'),
@@ -225,20 +245,26 @@
     return Math.max(0, Math.min(120, base + offset));
   }
 
+  // 计算 Step 2 半圆弧气象表指针目标角度（-80°~+80°，叠加场景微偏置让切换场景具机械惯性回弹）
+  function computeArcDeg(scenarioId, val) {
+    const clampedVal = Math.max(0, Math.min(100, val));
+    const offset = (SCENARIO_ANGLE_OFFSET[scenarioId] || 0) * 1.4;
+    return Math.max(-80, Math.min(80, -80 + (clampedVal / 100) * 160 + offset));
+  }
+
   // 更新 Step 1 罗盘叠加指针（0°~120°）与 Step 2 半圆弧气象表指针（-80°~+80°）
-  function updateCompassNeedles(deg, val) {
+  function updateCompassNeedles(deg, arcDeg) {
     if (el.coverNeedleLayer) {
       el.coverNeedleLayer.style.setProperty('--needle-deg', `${deg.toFixed(2)}deg`);
     }
     if (el.arcNeedleGroup) {
-      const clampedVal = Math.max(0, Math.min(100, val));
-      const arcDeg = -80 + (clampedVal / 100) * 160;
-      el.arcNeedleGroup.setAttribute('transform', `rotate(${arcDeg.toFixed(2)} 72 70)`);
+      const target = arcDeg !== undefined ? arcDeg : computeArcDeg(state.scenario, state.currentValue);
+      el.arcNeedleGroup.setAttribute('transform', `rotate(${target.toFixed(2)} 72 70)`);
     }
   }
 
   // 应用当前平滑插值后的杂志色温与观测指标
-  function applyVisualState(val, needleDeg) {
+  function applyVisualState(val, needleDeg, arcDeg) {
     const palette = getInterpolatedPalette(state.scenario, val);
     const metrics = getWeatherMetrics(state.scenario, val);
     const norm = val / 100;
@@ -261,28 +287,59 @@
     el.metricPressure.innerHTML = `${metrics.pressure} <small>hPa</small>`;
     el.metricVisibility.innerHTML = `${metrics.visibility} <small>km</small>`;
     el.metricClarity.innerHTML = `${metrics.clarity} <small>%</small>`;
+    if (el.waveFreqText) {
+      el.waveFreqText.textContent = `${metrics.freq} Hz`;
+    }
     el.scenarioHint.textContent = metrics.scenarioHint;
     el.sliderFill.style.width = `${val}%`;
     el.sliderValueText.textContent = `${Math.round(val)}%`;
     el.step3SummaryText.textContent = `${metrics.scenarioLabel} · ${metrics.headline} · 晴空 ${metrics.clarity}%`;
 
-    updateCompassNeedles(needleDeg !== undefined ? needleDeg : computeNeedleDeg(state.scenario, val), val);
+    updateCompassNeedles(
+      needleDeg !== undefined ? needleDeg : computeNeedleDeg(state.scenario, val),
+      arcDeg !== undefined ? arcDeg : state.arcAngle
+    );
   }
 
-  // 高阻尼平滑插值循环（滑块数值与罗盘指针同步微阻尼缓动）
+  // 高阻尼数值滚跳 + 二阶弹簧机械仪表微回弹循环
   let animRafId = null;
   function stepSmoothTransition() {
+    if (prefersReducedMotion) {
+      state.currentValue = state.targetValue;
+      state.needleAngle = state.targetNeedleAngle;
+      state.arcAngle = state.targetArcAngle;
+      state.arcVelocity = 0;
+      applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
+      drawPressureWaveFrame(true);
+      animRafId = null;
+      return;
+    }
+
     const valDiff = state.targetValue - state.currentValue;
     const angDiff = state.targetNeedleAngle - state.needleAngle;
-    if (Math.abs(valDiff) > 0.08 || Math.abs(angDiff) > 0.08) {
+    const arcDiff = state.targetArcAngle - state.arcAngle;
+
+    // 半圆弧仪表指针：二阶欠阻尼弹簧（真实机械惯性与克制微回弹）
+    state.arcVelocity = (state.arcVelocity + arcDiff * 0.15) * 0.72;
+    state.arcAngle += state.arcVelocity;
+
+    const moving =
+      Math.abs(valDiff) > 0.06 ||
+      Math.abs(angDiff) > 0.06 ||
+      Math.abs(arcDiff) > 0.08 ||
+      Math.abs(state.arcVelocity) > 0.08;
+
+    if (moving) {
       state.currentValue += valDiff * 0.16;
       state.needleAngle += angDiff * 0.13;
-      applyVisualState(state.currentValue, state.needleAngle);
+      applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
       animRafId = window.requestAnimationFrame(stepSmoothTransition);
     } else {
       state.currentValue = state.targetValue;
       state.needleAngle = state.targetNeedleAngle;
-      applyVisualState(state.currentValue, state.needleAngle);
+      state.arcAngle = state.targetArcAngle;
+      state.arcVelocity = 0;
+      applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
       animRafId = null;
     }
   }
@@ -293,27 +350,179 @@
     }
   }
 
-  // 步骤切换
+  // Step 2 实时 1px 墨线气压记录波形（非当前屏自动暂停防耗电）
+  let waveRafId = null;
+  let waveCtx = null;
+  let waveW = 0;
+  let waveH = 0;
+
+  function resizeWaveCanvas() {
+    const canvas = el.pressureWaveCanvas;
+    if (!canvas) return false;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 6) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextW = Math.round(rect.width * dpr);
+    const nextH = Math.round(rect.height * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+    }
+    waveW = rect.width;
+    waveH = rect.height;
+    waveCtx = canvas.getContext('2d');
+    waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+
+  function drawPressureWaveFrame(isStatic) {
+    if (!resizeWaveCanvas() || !waveCtx) return;
+    const profile = WAVE_PROFILES[state.scenario] || WAVE_PROFILES.ddl;
+    const norm = state.currentValue / 100;
+    const targetCycles = profile.cycles * lerp(1.35, 0.72, norm);
+    const targetAmp = profile.amp * lerp(1.18, 0.58, norm);
+    const targetHarmonic = profile.harmonic * lerp(1.25, 0.55, norm);
+    const targetSpeed = profile.speed * lerp(1.28, 0.72, norm);
+
+    if (isStatic) {
+      state.waveCycles = targetCycles;
+      state.waveAmp = targetAmp;
+      state.waveHarmonic = targetHarmonic;
+      state.waveSpeed = targetSpeed;
+    } else {
+      state.waveCycles += (targetCycles - state.waveCycles) * 0.08;
+      state.waveAmp += (targetAmp - state.waveAmp) * 0.08;
+      state.waveHarmonic += (targetHarmonic - state.waveHarmonic) * 0.08;
+      state.waveSpeed += (targetSpeed - state.waveSpeed) * 0.08;
+      state.wavePhase += state.waveSpeed;
+    }
+
+    const ctx = waveCtx;
+    const midY = waveH / 2;
+    const maxAmp = waveH * 0.4;
+
+    ctx.clearRect(0, 0, waveW, waveH);
+
+    // 极淡中轴基准虚线
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([2, 3]);
+    ctx.moveTo(0, midY);
+    ctx.lineTo(waveW, midY);
+    ctx.strokeStyle = 'rgba(36, 32, 27, 0.14)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+
+    // 1px 墨线气压波形（两端柔化包络，模拟机械气压记录纸带）
+    const palette = getInterpolatedPalette(state.scenario, state.currentValue);
+    ctx.beginPath();
+    const stepPx = 2;
+    for (let x = 0; x <= waveW; x += stepPx) {
+      const u = x / waveW;
+      const env = Math.sin(u * Math.PI);
+      const theta = u * Math.PI * 2 * state.waveCycles + state.wavePhase;
+      const yOffset =
+        (Math.sin(theta) + state.waveHarmonic * Math.sin(theta * 2.15 - state.wavePhase * 0.6)) *
+        (maxAmp * state.waveAmp * (0.28 + 0.72 * env));
+      const y = midY + yOffset;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = rgbStr(palette.accent, 0.78);
+    ctx.lineWidth = 1;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  function startWaveLoop() {
+    if (prefersReducedMotion) {
+      drawPressureWaveFrame(true);
+      return;
+    }
+    if (waveRafId) return;
+    const tick = () => {
+      if (state.step !== 2) {
+        waveRafId = null;
+        return;
+      }
+      drawPressureWaveFrame(false);
+      waveRafId = window.requestAnimationFrame(tick);
+    };
+    waveRafId = window.requestAnimationFrame(tick);
+  }
+
+  function stopWaveLoop() {
+    if (waveRafId) {
+      window.cancelAnimationFrame(waveRafId);
+      waveRafId = null;
+    }
+  }
+
+  // 步骤切换（带方向纸页转场 + Step 2 波形自动启停 + Step 4 出纸显影）
   function goToStep(stepNum) {
+    const prevStep = state.step;
+    const isForward = stepNum >= prevStep;
     state.step = stepNum;
+
     el.panels.forEach((panel) => {
-      const isTarget = Number(panel.dataset.step) === stepNum;
+      const panelStep = Number(panel.dataset.step);
+      const isTarget = panelStep === stepNum;
+      if (!isTarget) {
+        panel.dataset.exit = isForward ? 'left' : 'right';
+      } else {
+        delete panel.dataset.exit;
+      }
       panel.classList.toggle('is-active', isTarget);
       if (isTarget) {
         panel.scrollTop = 0;
       }
     });
+
+    if (stepNum === 2) {
+      startWaveLoop();
+    } else {
+      stopWaveLoop();
+    }
+
+    if (stepNum === 4 && el.postcardSlotWrap) {
+      el.postcardSlotWrap.classList.remove('is-printing');
+      if (!prefersReducedMotion) {
+        void el.postcardSlotWrap.offsetWidth;
+        el.postcardSlotWrap.classList.add('is-printing');
+      }
+    }
   }
 
-  // 短句随机切换（避免连续重复）
-  function pickRandomQuote() {
+  // 短句随机切换（避免连续重复，点击时柔和墨迹淡入切换）
+  let quoteFadeTimer = null;
+  function pickRandomQuote(animate) {
     let nextIdx = Math.floor(Math.random() * QUOTES.length);
     if (nextIdx === state.quoteIndex) {
       nextIdx = (nextIdx + 1) % QUOTES.length;
     }
     state.quoteIndex = nextIdx;
-    el.messageInput.value = QUOTES[nextIdx];
-    updateCharCounter();
+
+    if (!animate || prefersReducedMotion) {
+      if (quoteFadeTimer) {
+        clearTimeout(quoteFadeTimer);
+        quoteFadeTimer = null;
+      }
+      el.messageInput.classList.remove('is-ink-fading');
+      el.messageInput.value = QUOTES[nextIdx];
+      updateCharCounter();
+      return;
+    }
+
+    if (quoteFadeTimer) clearTimeout(quoteFadeTimer);
+    el.messageInput.classList.add('is-ink-fading');
+    quoteFadeTimer = setTimeout(() => {
+      el.messageInput.value = QUOTES[nextIdx];
+      updateCharCounter();
+      el.messageInput.classList.remove('is-ink-fading');
+      quoteFadeTimer = null;
+    }, 130);
   }
 
   function updateCharCounter() {
@@ -722,7 +931,8 @@
           b.setAttribute('aria-checked', String(active));
         });
         state.targetNeedleAngle = computeNeedleDeg(state.scenario, state.targetValue);
-        applyVisualState(state.currentValue, state.needleAngle);
+        state.targetArcAngle = computeArcDeg(state.scenario, state.targetValue);
+        applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
         scheduleSmoothTransition();
       });
     });
@@ -730,11 +940,12 @@
     el.weatherSlider.addEventListener('input', (e) => {
       state.targetValue = Number(e.target.value);
       state.targetNeedleAngle = computeNeedleDeg(state.scenario, state.targetValue);
+      state.targetArcAngle = computeArcDeg(state.scenario, state.targetValue);
       scheduleSmoothTransition();
     });
 
     el.messageInput.addEventListener('input', updateCharCounter);
-    el.shuffleQuoteBtn.addEventListener('click', pickRandomQuote);
+    el.shuffleQuoteBtn.addEventListener('click', () => pickRandomQuote(true));
 
     el.generatePostcardBtn.addEventListener('click', () => {
       renderPostcard();
@@ -749,6 +960,9 @@
       state.currentValue = 55;
       state.needleAngle = computeNeedleDeg('ddl', 55);
       state.targetNeedleAngle = state.needleAngle;
+      state.arcAngle = computeArcDeg('ddl', 55);
+      state.targetArcAngle = state.arcAngle;
+      state.arcVelocity = 0;
       el.weatherSlider.value = '55';
       el.scenarioBtns.forEach((b) => {
         const active = b.dataset.scenario === 'ddl';
@@ -756,8 +970,8 @@
         b.setAttribute('aria-checked', String(active));
       });
       el.nicknameInput.value = '';
-      pickRandomQuote();
-      applyVisualState(55, state.needleAngle);
+      pickRandomQuote(false);
+      applyVisualState(55, state.needleAngle, state.arcAngle);
       goToStep(1);
     });
   }
@@ -774,8 +988,10 @@
     }
     state.needleAngle = computeNeedleDeg(state.scenario, state.currentValue);
     state.targetNeedleAngle = state.needleAngle;
-    pickRandomQuote();
-    applyVisualState(state.currentValue, state.needleAngle);
+    state.arcAngle = computeArcDeg(state.scenario, state.currentValue);
+    state.targetArcAngle = state.arcAngle;
+    pickRandomQuote(false);
+    applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
     bindEvents();
   }
 

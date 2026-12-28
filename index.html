@@ -191,6 +191,15 @@
             </div>
           </div>
 
+          <!-- 1px 墨线实时气压记录波形（填补中段留白并随场景/滑块实时联动） -->
+          <div class="barometer-wave-box" aria-hidden="true">
+            <div class="wave-meta">
+              <span class="wave-label">BAROMETRIC TRACE</span>
+              <span class="wave-freq" id="waveFreqText">469 Hz</span>
+            </div>
+            <canvas id="pressureWaveCanvas" class="pressure-wave-canvas"></canvas>
+          </div>
+
           <!-- 4 个校园生活场景 -->
           <div class="section-block">
             <div class="section-label-row">
@@ -404,8 +413,11 @@
         </div>
 
         <div class="step-body postcard-body">
-          <div class="postcard-frame">
-            <img id="postcardImage" class="postcard-img" alt="青年情绪气象明信片" />
+          <div class="postcard-slot-wrap" id="postcardSlotWrap">
+            <div class="postcard-slot-rail" aria-hidden="true"></div>
+            <div class="postcard-frame" id="postcardFrame">
+              <img id="postcardImage" class="postcard-img" alt="青年情绪气象明信片" />
+            </div>
           </div>
           <p class="save-hint">微信内可长按上方明信片，直接保存到相册</p>
         </div>
