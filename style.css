@@ -1,22 +1,23 @@
 :root {
-  /* 归藏杂志风：纸感底色与墨色阶（无纯白 #fff / 纯黑 #000） */
-  --stage-bg: #e5e1d8;
-  --paper: #f1efea;
-  --paper-soft: #eae6dd;
-  --plate-bg: #ebe7de;
-  --ink: #181817;
-  --ink-secondary: #524e47;
-  --ink-muted: #7a746a;
-  --line: rgba(24, 24, 23, 0.14);
-  --line-strong: rgba(24, 24, 23, 0.34);
+  /* 温润棉纸底色与墨色阶（独立书刊印刷质感） */
+  --stage-bg: #ebe7de;
+  --paper: #f3f0e8;
+  --paper-soft: #ece8de;
+  --plate-bg: #ebe7dc;
+  --ink: #22201e;
+  --ink-deep: #252321;
+  --ink-secondary: #534f48;
+  --ink-muted: #7c766c;
+  --line: rgba(34, 32, 30, 0.14);
+  --line-strong: rgba(34, 32, 30, 0.34);
 
   /* 动态气象印刷色（由 app.js 按场景与滑块平滑更新） */
   --accent: #355b80;
-  --accent-soft: rgba(53, 91, 128, 0.11);
-  --wash-primary: rgba(112, 146, 178, 0.24);
-  --wash-secondary: rgba(196, 182, 160, 0.22);
-  --band-top: rgba(112, 146, 178, 0.2);
-  --band-mid: rgba(186, 178, 164, 0.08);
+  --accent-soft: rgba(53, 91, 128, 0.1);
+  --wash-primary: rgba(112, 146, 178, 0.22);
+  --wash-secondary: rgba(196, 182, 160, 0.2);
+  --band-top: rgba(112, 146, 178, 0.16);
+  --band-mid: rgba(186, 178, 164, 0.06);
 
   /* 朱砂红印章色与青铜指针色 */
   --vermilion: #c1493b;
@@ -27,8 +28,8 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --radius-xs: 2px;
-  --radius-sm: 4px;
+  --radius-xs: 3px;
+  --radius-sm: 5px;
 }
 
 *,
@@ -48,8 +49,8 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -86,18 +87,18 @@ body {
   transition: background-color 0.45s ease;
 }
 
-/* 顶部低饱和印刷光影色带（克制融入纸底） */
+/* 顶部低饱和印刷光影色带 */
 .tint-band {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 220px;
+  height: 180px;
   background: linear-gradient(
     180deg,
     var(--band-top) 0%,
-    var(--band-mid) 58%,
-    rgba(241, 239, 234, 0) 100%
+    var(--band-mid) 56%,
+    rgba(243, 240, 232, 0) 100%
   );
   pointer-events: none;
   z-index: 0;
@@ -108,27 +109,30 @@ body {
   position: absolute;
   inset: 0;
   filter: url(#paperGrainFilter);
-  opacity: 0.04;
+  opacity: 0.036;
   pointer-events: none;
   z-index: 1;
 }
 
-/* 步骤面板 */
+/* 步骤面板：严格锁定单屏视口高度，隐藏原生滚动条 */
 .step-panel {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 22px calc(16px + env(safe-area-inset-bottom, 0px));
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(10px);
-  transition: opacity 0.34s ease, transform 0.34s ease, visibility 0.34s ease;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.step-panel::-webkit-scrollbar {
+  display: none;
 }
 
 .step-panel.is-active {
@@ -138,13 +142,13 @@ body {
   transform: translateY(0);
 }
 
-/* 杂志刊头（单行 + 1px 发丝线） */
+/* ==================== Step 1: 开屏封面 ==================== */
 .masthead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
   flex-shrink: 0;
 }
 
@@ -159,23 +163,23 @@ body {
 .masthead-serial {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* Step 1 封面主体 */
 .cover-body {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 20px;
-  padding: 12px 0 8px;
+  justify-content: space-evenly;
+  gap: 10px;
+  padding: 10px 0 6px;
 }
 
 .cover-plate {
-  margin: 0 auto;
+  margin: 0;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -187,16 +191,13 @@ body {
   border: 1px solid var(--line-strong);
   background-color: var(--plate-bg);
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(24, 24, 23, 0.05);
+  box-shadow: inset 0 0 0 3px var(--paper);
 }
 
+/* 铺满主画框内容区宽度，同时在矮屏下按视口高度等比保护 */
 .compass-stage--cover {
-  width: min(252px, 66vw);
-}
-
-.compass-stage--sm {
-  width: 102px;
-  height: 102px;
+  width: min(100%, 42dvh);
+  max-width: 100%;
 }
 
 .compass-img {
@@ -221,36 +222,37 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 1px 1.5px rgba(24, 24, 23, 0.22));
+  filter: drop-shadow(0 1px 1.5px rgba(24, 24, 23, 0.24));
 }
 
 .cover-copy {
   text-align: center;
+  padding: 2px 0;
 }
 
 .issue-kicker {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: 0.24em;
-  color: var(--accent);
+  letter-spacing: 0.22em;
+  color: var(--ink-muted);
 }
 
 .cover-title {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-family: var(--font-serif);
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.06em;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: 0.08em;
   color: var(--ink);
 }
 
 .cover-subtitle {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--ink-secondary);
 }
 
@@ -258,7 +260,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
+  padding: 9px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -276,20 +278,85 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* 顶部步骤导航 */
+/* Step 1 底部：深墨色实底双行主按钮 + 左右落款与朱砂印章 */
+.step1-footer {
+  padding-top: 8px;
+  gap: 12px;
+}
+
+.btn-primary--cover {
+  height: 58px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 18px;
+  background-color: var(--ink-deep);
+  border-color: var(--ink-deep);
+  box-shadow: inset 0 0 0 1px rgba(243, 240, 232, 0.14);
+}
+
+.btn-cover-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+}
+
+.btn-cover-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(243, 240, 232, 0.68);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.colophon-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.colophon-text {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+.vermilion-seal {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  opacity: 0.94;
+  transform: rotate(-2deg);
+}
+
+.seal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==================== 顶部步骤导航（Step 2 / 3 / 4） ==================== */
 .nav-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line-strong);
-  margin-bottom: 18px;
+  padding-bottom: 10px;
   flex-shrink: 0;
 }
 
 .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -308,8 +375,8 @@ body {
 }
 
 .icon-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .nav-title-group {
@@ -329,30 +396,77 @@ body {
   margin: 2px 0 0;
   font-family: var(--font-serif);
   font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   color: var(--ink);
 }
 
 .nav-spacer {
-  width: 34px;
+  width: 32px;
   flex-shrink: 0;
+}
+
+/* 细线进度分隔条（母版图 — • • ◦ —） */
+.step-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.progress-rule {
+  flex: 1;
+  height: 1px;
+  background-color: var(--line-strong);
+}
+
+.progress-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress-dots i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-muted);
+  background: transparent;
+}
+
+.progress-dots i.is-done {
+  border-color: var(--ink);
+  background-color: var(--ink);
+}
+
+.progress-dots i.is-current {
+  width: 6px;
+  height: 6px;
+  border-color: var(--ink);
+  background-color: var(--ink);
 }
 
 /* 内容主体 */
 .step-body {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  min-height: 0;
+  gap: 14px;
 }
 
-/* Step 2: 气象台账观测区（书籍三线分栏，零毛玻璃） */
+.step2-body {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ==================== Step 2: 情绪调频 ==================== */
 .telemetry-ledger {
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--line-strong);
-  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .telemetry-main {
@@ -360,66 +474,59 @@ body {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 
 .telemetry-text {
   min-width: 0;
-}
-
-.regime-stamp {
-  display: inline-block;
-  padding: 2px 8px;
-  margin-bottom: 8px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-xs);
-  background-color: var(--accent-soft);
+  padding-bottom: 4px;
 }
 
 .weather-headline {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font-family: var(--font-serif);
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.03em;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
-.weather-sub-meta {
+.weather-en-sub {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
   color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
 }
 
-.meta-sep {
-  margin: 0 5px;
-  opacity: 0.5;
-}
-
-.dial-widget {
-  width: 102px;
+/* 右上角精致半圆弧度动态气象表 */
+.arc-gauge-widget {
+  width: 132px;
+  height: 76px;
   flex-shrink: 0;
+}
+
+.arc-gauge-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .metrics-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding-top: 12px;
+  padding-top: 10px;
 }
 
 .metric-cell {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 0 8px;
+  gap: 2px;
+  padding: 0 10px;
 }
 
 .metric-cell:first-child {
@@ -443,7 +550,7 @@ body {
 .metric-value {
   font-family: var(--font-mono);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -454,11 +561,12 @@ body {
   color: var(--ink-muted);
 }
 
-/* 4 场景网格（编辑部细线卡片） */
+/* 4 场景莫兰迪网格 */
 .section-block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .section-label-row {
@@ -470,13 +578,13 @@ body {
 
 .section-label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ink);
 }
 
 .section-hint {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-muted);
 }
 
@@ -490,45 +598,44 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 11px 13px;
   background-color: var(--paper-soft);
-  border: 1px solid rgba(24, 24, 23, 0.22);
-  border-radius: var(--radius-xs);
+  border: 1px solid rgba(34, 32, 30, 0.2);
+  border-radius: var(--radius-sm);
   color: var(--ink-secondary);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease, color 0.2s ease;
 }
 
-/* 4 场景莫兰迪纸感底色 */
+/* 4 场景低饱和莫兰迪纸感底色 */
 .scenario-ddl {
-  background-color: #e5e9f0;
+  background-color: #e4e8ef;
 }
 
 .scenario-study {
-  background-color: #ecebe7;
+  background-color: #ebeae5;
 }
 
 .scenario-dopamine {
-  background-color: #f5efe0;
+  background-color: #f3ecdc;
 }
 
 .scenario-breeze {
-  background-color: #eaece6;
+  background-color: #e9ece5;
 }
 
 .scenario-btn:hover {
-  border-color: rgba(24, 24, 23, 0.55);
+  border-color: rgba(34, 32, 30, 0.5);
 }
 
 .scenario-btn.is-selected {
   border: 1.5px solid var(--ink);
   color: var(--ink);
   box-shadow:
-    inset 0 2px 5px rgba(24, 24, 23, 0.11),
-    inset 0 1px 1px rgba(24, 24, 23, 0.07);
-  transform: translateY(0.5px);
+    inset 0 1px 4px rgba(34, 32, 30, 0.09),
+    0 1px 2px rgba(34, 32, 30, 0.05);
 }
 
 .scenario-top-row {
@@ -541,8 +648,8 @@ body {
 .scenario-index {
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   color: var(--ink-muted);
 }
 
@@ -551,8 +658,8 @@ body {
 }
 
 .scenario-icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   color: var(--ink-muted);
   transition: color 0.2s ease;
 }
@@ -563,33 +670,34 @@ body {
 
 .scenario-name {
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
 }
 
-/* 印刷标尺滑块区 */
+/* 晴雨刻度标尺滑块卡片 */
 .ruler-panel {
-  padding: 13px 16px 12px;
-  background-color: var(--paper-soft);
+  padding: 12px 14px 10px;
+  background-color: rgba(236, 232, 222, 0.65);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
 }
 
 .slider-readout {
   font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
 .slider-track-wrap {
   position: relative;
-  height: 36px;
+  height: 30px;
   display: flex;
   align-items: center;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .slider-ticks {
@@ -607,19 +715,19 @@ body {
 .slider-ticks span {
   width: 1px;
   height: 7px;
-  background-color: rgba(24, 24, 23, 0.24);
+  background-color: rgba(34, 32, 30, 0.26);
 }
 
 .slider-ticks span.tick-major {
-  height: 15px;
-  background-color: rgba(24, 24, 23, 0.62);
+  height: 13px;
+  background-color: rgba(34, 32, 30, 0.6);
 }
 
 .slider-rail {
   position: relative;
   width: 100%;
   height: 1.5px;
-  background-color: rgba(24, 24, 23, 0.26);
+  background-color: rgba(34, 32, 30, 0.26);
   pointer-events: none;
 }
 
@@ -629,7 +737,7 @@ body {
   top: 0;
   bottom: 0;
   width: 55%;
-  background-color: var(--ink);
+  background-color: var(--accent);
 }
 
 .weather-slider {
@@ -647,51 +755,36 @@ body {
 .weather-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
+  width: 15px;
   height: 22px;
-  background: linear-gradient(180deg, #4b3d30 0%, #26211c 52%, #3a3026 100%);
-  border: 1px solid #181817;
-  border-radius: 1.5px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 246, 232, 0.42),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.45),
-    0 1.5px 4px rgba(24, 24, 23, 0.28);
+  background: var(--ink-deep);
+  border: 2px solid var(--paper);
+  outline: 1.2px solid var(--ink-deep);
+  border-radius: 2px;
+  box-shadow: 0 1.5px 4px rgba(34, 32, 30, 0.25);
   cursor: pointer;
 }
 
 .weather-slider::-moz-range-thumb {
-  width: 14px;
+  width: 15px;
   height: 22px;
-  background: linear-gradient(180deg, #4b3d30 0%, #26211c 52%, #3a3026 100%);
-  border: 1px solid #181817;
-  border-radius: 1.5px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 246, 232, 0.42),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.45),
-    0 1.5px 4px rgba(24, 24, 23, 0.28);
+  background: var(--ink-deep);
+  border: 2px solid var(--paper);
+  outline: 1.2px solid var(--ink-deep);
+  border-radius: 2px;
+  box-shadow: 0 1.5px 4px rgba(34, 32, 30, 0.25);
   cursor: pointer;
-}
-
-.slider-percent-scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .slider-scale {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--ink-secondary);
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
 }
 
-/* Step 3: 表单页 */
+/* ==================== Step 3: 表单页 ==================== */
 .mood-summary-bar {
   display: flex;
   align-items: center;
@@ -702,6 +795,7 @@ body {
   background-color: var(--paper-soft);
   font-size: 13px;
   color: var(--ink);
+  flex-shrink: 0;
 }
 
 .summary-mark {
@@ -714,17 +808,17 @@ body {
 .editorial-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 18px 16px;
+  gap: 18px;
+  padding: 16px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xs);
-  background-color: rgba(241, 239, 234, 0.72);
+  border-radius: var(--radius-sm);
+  background-color: rgba(243, 240, 232, 0.78);
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .field-label-row {
@@ -735,7 +829,7 @@ body {
 
 .field-label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ink-secondary);
 }
@@ -749,8 +843,8 @@ body {
   border-radius: var(--radius-xs);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.6;
   outline: none;
   transition: border-color 0.2s ease;
 }
@@ -758,8 +852,8 @@ body {
 .text-area {
   resize: none;
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: 15.5px;
+  line-height: 1.7;
 }
 
 .text-input:focus,
@@ -793,7 +887,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-muted);
 }
 
@@ -802,21 +896,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Step 4: 明信片预览区 */
+/* ==================== Step 4: 明信片预览区 ==================== */
 .postcard-body {
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .postcard-frame {
-  width: 100%;
-  max-width: 286px;
+  height: min(100%, 490px);
+  max-width: 100%;
   aspect-ratio: 3 / 5;
   border: 1px solid var(--line-strong);
   background-color: var(--paper-soft);
-  box-shadow: 0 10px 28px rgba(24, 24, 23, 0.12);
+  box-shadow: 0 10px 26px rgba(34, 32, 30, 0.12);
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .postcard-img {
@@ -833,31 +930,37 @@ body {
   font-size: 12px;
   color: var(--ink-muted);
   text-align: center;
+  flex-shrink: 0;
 }
 
-/* 底部印刷感按钮区 */
+/* ==================== 底部按钮与落款 ==================== */
 .step-footer {
-  padding-top: 16px;
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   flex-shrink: 0;
 }
 
+.step-footer--inner {
+  padding-top: 14px;
+  gap: 10px;
+}
+
 .btn-primary {
   width: 100%;
-  height: 48px;
+  height: 46px;
   padding: 0 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: var(--ink);
+  background-color: var(--ink-deep);
   color: var(--paper);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-xs);
+  border: 1px solid var(--ink-deep);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -874,18 +977,18 @@ body {
 }
 
 .btn-primary svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .btn-secondary {
   width: 100%;
-  height: 44px;
+  height: 46px;
   padding: 0 16px;
   background-color: transparent;
   color: var(--ink);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: 14px;
   letter-spacing: 0.08em;
@@ -898,57 +1001,35 @@ body {
   border-color: var(--ink);
 }
 
+.en-colophon {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .step4-actions {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 10px;
 }
 
-.step4-actions .btn-primary,
-.step4-actions .btn-secondary {
-  height: 46px;
-}
-
-.colophon-row {
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.colophon-text {
-  margin: 0;
-  text-align: center;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--ink-muted);
-}
-
-.vermilion-seal {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  opacity: 0.92;
-  transform: rotate(-3deg);
-}
-
-.seal-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* 提示条 */
 .toast {
   position: absolute;
   left: 50%;
-  bottom: 84px;
+  bottom: 78px;
   transform: translate(-50%, 8px);
   z-index: 20;
   padding: 8px 16px;
-  background-color: var(--ink);
+  background-color: var(--ink-deep);
   color: var(--paper);
   border-radius: var(--radius-xs);
   font-size: 12px;
@@ -964,55 +1045,68 @@ body {
   transform: translate(-50%, 0);
 }
 
-/* PC 端（>640px）：浅暖灰展台纸色 + 居中杂志单页画框 */
+/* PC 端（>640px）：浅暖灰展台纸色 + 居中精致单页画框且无多余滚动条 */
 @media (min-width: 641px) {
   .editorial-stage {
-    padding: 28px 20px;
+    padding: 24px 20px;
     background-color: var(--stage-bg);
-    background-image: radial-gradient(rgba(24, 24, 23, 0.05) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(34, 32, 30, 0.04) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
   .magazine-sheet {
-    width: 420px;
-    height: min(820px, calc(100dvh - 56px));
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-xs);
+    width: 400px;
+    height: min(812px, calc(100dvh - 48px));
+    border: 1px solid rgba(34, 32, 30, 0.18);
+    border-radius: 14px;
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.65) inset,
-      0 18px 46px rgba(24, 24, 23, 0.1),
-      0 2px 8px rgba(24, 24, 23, 0.06);
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 20px 48px rgba(34, 32, 30, 0.1),
+      0 3px 10px rgba(34, 32, 30, 0.05);
   }
 }
 
 /* 矮屏移动端微调（如 375×667） */
 @media (max-height: 700px) {
   .step-panel {
-    padding: 14px 20px 16px;
-  }
-
-  .cover-body {
-    gap: 12px;
-    padding: 8px 0 6px;
+    padding: 12px 18px 12px;
   }
 
   .compass-stage--cover {
-    width: 196px;
+    width: min(100%, 34dvh);
   }
 
   .cover-title {
-    font-size: 33px;
+    font-size: 29px;
   }
 
-  .step-body {
-    gap: 14px;
+  .step-progress {
+    margin-bottom: 10px;
+  }
+
+  .step2-body {
+    gap: 8px;
   }
 
   .weather-headline {
-    font-size: 26px;
+    font-size: 24px;
   }
 
-  .postcard-frame {
-    max-width: 230px;
+  .arc-gauge-widget {
+    width: 112px;
+    height: 64px;
+  }
+
+  .scenario-btn {
+    padding: 8px 11px;
+    gap: 5px;
+  }
+
+  .ruler-panel {
+    padding: 9px 12px 8px;
+  }
+
+  .btn-primary--cover {
+    height: 50px;
   }
 }

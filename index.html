@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f1efea" />
+  <meta name="theme-color" content="#f3f0e8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>青年情绪气象台 · SIT 人文学院</title>
@@ -33,23 +33,22 @@
       <!-- Step 1: 开屏封面 -->
       <section class="step-panel is-active" id="step1" data-step="1" aria-label="开屏观测">
         <header class="masthead">
-          <span class="masthead-brand">SIT · 青年情绪气象台</span>
-          <span class="masthead-serial" id="serialCode">NO. 2026·1228</span>
+          <span class="masthead-brand">SIT · OBSERVATORY</span>
+          <span class="masthead-serial" id="serialCode">NO. 2026-1228</span>
         </header>
 
         <div class="cover-body">
-          <!-- 杂志封面等高线气象罗盘画芯 + 动态青铜指针 -->
+          <!-- 杂志封面等高线气象罗盘画芯（全宽铺满主画框 + 1px 细线框 + 动态指针叠加） -->
           <figure class="cover-plate" aria-label="等高线气象罗盘插图">
             <div class="compass-stage compass-stage--cover">
-              <img src="assets/weather-dial-bg.png" alt="等高线气象罗盘" class="compass-img" />
+              <img id="coverDialImg" src="" alt="等高线气象罗盘" class="compass-img" />
               <div class="compass-needle-layer" id="coverNeedleLayer" aria-hidden="true">
                 <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="compass-needle-svg">
-                  <!-- 极细暗墨/青铜气象指针（默认指向正北 0°，随状态在 0°~120° 扇区平滑偏转） -->
-                  <line x1="100" y1="122" x2="100" y2="33" stroke="#2c241d" stroke-width="1.35" stroke-linecap="round" />
-                  <polygon points="100,26 97.6,37 100,34.5 102.4,37" fill="#7a5333" />
-                  <circle cx="100" cy="122" r="2.2" fill="none" stroke="#2c241d" stroke-width="1.1" />
-                  <circle cx="100" cy="100" r="4.6" fill="#f1efea" stroke="#2c241d" stroke-width="1.35" />
-                  <circle cx="100" cy="100" r="1.9" fill="#7a5333" />
+                  <line x1="100" y1="124" x2="100" y2="31" stroke="#24201c" stroke-width="1.5" stroke-linecap="round" />
+                  <polygon points="100,24 97.4,35 100,32.5 102.6,35" fill="#7a5333" />
+                  <circle cx="100" cy="124" r="2.4" fill="#24201c" />
+                  <circle cx="100" cy="100" r="4.8" fill="#f3f0e8" stroke="#24201c" stroke-width="1.5" />
+                  <circle cx="100" cy="100" r="2" fill="#7a5333" />
                 </svg>
               </div>
             </div>
@@ -67,13 +66,17 @@
           </div>
         </div>
 
-        <footer class="step-footer">
-          <button type="button" class="btn-primary" id="startObserveBtn">
-            <span>开始今日观测</span>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-            </svg>
+        <footer class="step-footer step1-footer">
+          <button type="button" class="btn-primary btn-primary--cover" id="startObserveBtn">
+            <span class="btn-cover-main">
+              <span>开始今日观测</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+            </span>
+            <span class="btn-cover-date" id="btnDateDisplay">2026年12月28日 · 星期一</span>
           </button>
+
           <div class="colophon-row">
             <p class="colophon-text">上海应用技术大学 · 人文学院</p>
             <span class="vermilion-seal" aria-label="人文气象印章" title="人文气象">
@@ -108,48 +111,81 @@
           <span class="nav-spacer" aria-hidden="true"></span>
         </header>
 
-        <div class="step-body">
-          <!-- 气象台账观测区（杂志三线分栏 + 实时抽象日晷/气压标尺 SVG） -->
+        <div class="step-progress" aria-hidden="true">
+          <span class="progress-rule"></span>
+          <span class="progress-dots">
+            <i class="is-done"></i>
+            <i class="is-current"></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span class="progress-rule"></span>
+        </div>
+
+        <div class="step-body step2-body">
+          <!-- 气象台账观测区（左大标题+英文副标，右半圆弧度动态气象表） -->
           <div class="telemetry-ledger">
             <div class="telemetry-main">
               <div class="telemetry-text">
-                <span class="regime-stamp" id="weatherRegimeBadge">渐转多云</span>
                 <h3 class="weather-headline" id="weatherHeadline">云缝透亮</h3>
-                <p class="weather-sub-meta">
-                  <span id="coordText">31.14°N · 121.43°E</span>
-                  <span class="meta-sep" aria-hidden="true">/</span>
-                  <span id="freqText">468 Hz</span>
-                </p>
+                <p class="weather-en-sub" id="weatherEnSub">PARTING CLOUDS</p>
               </div>
 
-              <!-- 等高线气象罗盘微缩表盘 + 物理阻尼动态指针 -->
-              <div class="dial-widget" aria-hidden="true">
-                <div class="compass-stage compass-stage--sm">
-                  <img src="assets/weather-dial-bg.png" alt="" class="compass-img" />
-                  <div class="compass-needle-layer" id="dialNeedleLayer">
-                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="compass-needle-svg">
-                      <line x1="100" y1="124" x2="100" y2="30" stroke="#241e18" stroke-width="2.1" stroke-linecap="round" />
-                      <polygon points="100,22 96.2,36 100,32.5 103.8,36" fill="#7a5333" />
-                      <circle cx="100" cy="100" r="6" fill="#f1efea" stroke="#241e18" stroke-width="1.8" />
-                      <circle cx="100" cy="100" r="2.4" fill="#7a5333" />
-                    </svg>
-                  </div>
-                </div>
+              <!-- 精致半圆弧度气象仪表（SVG 刻度 + 随滑块实时旋转的指针） -->
+              <div class="arc-gauge-widget" aria-hidden="true">
+                <svg viewBox="0 0 144 82" fill="none" xmlns="http://www.w3.org/2000/svg" class="arc-gauge-svg">
+                  <defs>
+                    <linearGradient id="arcMoodGrad" x1="16" y1="70" x2="128" y2="70" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#9cb2c9" stop-opacity="0.72" />
+                      <stop offset="50%" stop-color="#e5dfd2" stop-opacity="0.58" />
+                      <stop offset="100%" stop-color="#e6c399" stop-opacity="0.76" />
+                    </linearGradient>
+                  </defs>
+                  <!-- 半圆温润渐变盘底 -->
+                  <path d="M 16 70 A 56 56 0 0 1 128 70 Z" fill="url(#arcMoodGrad)" />
+                  <!-- 内圈细弧线 -->
+                  <path d="M 28 70 A 44 44 0 0 1 116 70" stroke="rgba(24,24,23,0.16)" stroke-width="0.9" stroke-dasharray="2 2.5" />
+                  <!-- 精细半圆放射刻度线 -->
+                  <g stroke="rgba(24,24,23,0.42)" stroke-linecap="round">
+                    <line x1="16" y1="70" x2="22" y2="70" stroke-width="1.2" />
+                    <line x1="17.9" y1="55.5" x2="22.8" y2="56.8" stroke-width="0.9" />
+                    <line x1="23.5" y1="42" x2="28" y2="44.6" stroke-width="0.9" />
+                    <line x1="32.4" y1="30.4" x2="36.6" y2="34.6" stroke-width="1.2" />
+                    <line x1="44" y1="21.5" x2="46.6" y2="26" stroke-width="0.9" />
+                    <line x1="57.5" y1="15.9" x2="58.8" y2="20.8" stroke-width="0.9" />
+                    <line x1="72" y1="14" x2="72" y2="21" stroke-width="1.3" />
+                    <line x1="86.5" y1="15.9" x2="85.2" y2="20.8" stroke-width="0.9" />
+                    <line x1="100" y1="21.5" x2="97.4" y2="26" stroke-width="0.9" />
+                    <line x1="111.6" y1="30.4" x2="107.4" y2="34.6" stroke-width="1.2" />
+                    <line x1="120.5" y1="42" x2="116" y2="44.6" stroke-width="0.9" />
+                    <line x1="126.1" y1="55.5" x2="121.2" y2="56.8" stroke-width="0.9" />
+                    <line x1="128" y1="70" x2="122" y2="70" stroke-width="1.2" />
+                  </g>
+                  <!-- 外圈半圆弧线与水平基准线 -->
+                  <path d="M 16 70 A 56 56 0 0 1 128 70" stroke="#28384a" stroke-width="1.8" stroke-linecap="round" />
+                  <line x1="8" y1="70" x2="136" y2="70" stroke="rgba(24,24,23,0.45)" stroke-width="1.1" />
+                  <!-- 随滑块实时旋转的仪表指针（围绕底部圆心 72,70 旋转 -80°~+80°） -->
+                  <g id="arcNeedleGroup" transform="rotate(8 72 70)">
+                    <line x1="72" y1="70" x2="72" y2="22" stroke="#22201e" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="72" cy="20" r="4.8" fill="var(--accent)" stroke="#f3f0e8" stroke-width="1.3" />
+                  </g>
+                  <circle cx="72" cy="70" r="3.8" fill="#22201e" />
+                </svg>
               </div>
             </div>
 
             <div class="metrics-strip">
               <div class="metric-cell">
                 <span class="metric-name">气压</span>
-                <strong class="metric-value" id="metricPressure">1012 <small>hPa</small></strong>
+                <strong class="metric-value" id="metricPressure">1013 <small>hPa</small></strong>
               </div>
               <div class="metric-cell">
                 <span class="metric-name">能见度</span>
-                <strong class="metric-value" id="metricVisibility">13.8 <small>km</small></strong>
+                <strong class="metric-value" id="metricVisibility">14.7 <small>km</small></strong>
               </div>
               <div class="metric-cell">
                 <span class="metric-name">晴空指数</span>
-                <strong class="metric-value" id="metricClarity">58 <small>%</small></strong>
+                <strong class="metric-value" id="metricClarity">61 <small>%</small></strong>
               </div>
             </div>
           </div>
@@ -207,7 +243,7 @@
             </div>
           </div>
 
-          <!-- 印刷气压标尺滑块 -->
+          <!-- 晴雨刻度滑块卡片 -->
           <div class="ruler-panel">
             <div class="section-label-row">
               <span class="section-label">晴雨刻度</span>
@@ -216,8 +252,6 @@
 
             <div class="slider-track-wrap" id="sliderWrap">
               <div class="slider-ticks" aria-hidden="true">
-                <span class="tick-major"></span><span></span><span></span><span></span><span></span>
-                <span class="tick-major"></span><span></span><span></span><span></span><span></span>
                 <span class="tick-major"></span><span></span><span></span><span></span><span></span>
                 <span class="tick-major"></span><span></span><span></span><span></span><span></span>
                 <span class="tick-major"></span>
@@ -237,14 +271,6 @@
               />
             </div>
 
-            <div class="slider-percent-scale" aria-hidden="true">
-              <span>0%</span>
-              <span>25%</span>
-              <span>50%</span>
-              <span>75%</span>
-              <span>100%</span>
-            </div>
-
             <div class="slider-scale" aria-hidden="true">
               <span>低气压</span>
               <span>渐转多云</span>
@@ -253,13 +279,14 @@
           </div>
         </div>
 
-        <footer class="step-footer">
+        <footer class="step-footer step-footer--inner">
           <button type="button" class="btn-primary" data-goto="3">
             <span>写下今日短句</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
+          <p class="en-colophon">SHANGHAI INSTITUTE OF TECHNOLOGY · SCHOOL OF HUMANITIES</p>
         </footer>
       </section>
 
@@ -278,10 +305,21 @@
           <span class="nav-spacer" aria-hidden="true"></span>
         </header>
 
+        <div class="step-progress" aria-hidden="true">
+          <span class="progress-rule"></span>
+          <span class="progress-dots">
+            <i class="is-done"></i>
+            <i class="is-done"></i>
+            <i class="is-current"></i>
+            <i></i>
+          </span>
+          <span class="progress-rule"></span>
+        </div>
+
         <div class="step-body">
           <div class="mood-summary-bar" id="step3SummaryPill">
             <span class="summary-mark" aria-hidden="true"></span>
-            <span id="step3SummaryText">赶工冲刺 · 云缝透亮 · 晴空 58%</span>
+            <span id="step3SummaryText">赶工冲刺 · 云缝透亮 · 晴空 61%</span>
           </div>
 
           <div class="editorial-form">
@@ -319,13 +357,14 @@
           </div>
         </div>
 
-        <footer class="step-footer">
+        <footer class="step-footer step-footer--inner">
           <button type="button" class="btn-primary" id="generatePostcardBtn">
             <span>印制今日明信片</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M4.5 10H15.5M15.5 10L11.5 6M15.5 10L11.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
             </svg>
           </button>
+          <p class="en-colophon">SHANGHAI INSTITUTE OF TECHNOLOGY · SCHOOL OF HUMANITIES</p>
         </footer>
       </section>
 
@@ -343,6 +382,17 @@
           </div>
           <span class="nav-spacer" aria-hidden="true"></span>
         </header>
+
+        <div class="step-progress" aria-hidden="true">
+          <span class="progress-rule"></span>
+          <span class="progress-dots">
+            <i class="is-done"></i>
+            <i class="is-done"></i>
+            <i class="is-done"></i>
+            <i class="is-current"></i>
+          </span>
+          <span class="progress-rule"></span>
+        </div>
 
         <div class="step-body postcard-body">
           <div class="postcard-frame">
@@ -367,6 +417,8 @@
   <!-- 高清离屏渲染画布（1080x1800 实体竖版明信片） -->
   <canvas id="postcardCanvas" width="1080" height="1800" hidden></canvas>
 
+  <!-- 本地内联 Base64 罗盘画芯资产（彻底规避 file:// 跨域污染） -->
+  <script src="dial-asset.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

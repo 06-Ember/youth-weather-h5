@@ -90,7 +90,8 @@
     dateInfo: getTodayInfo()
   };
 
-  // 预加载等高线气象罗盘画芯（供 Step 4 Canvas 明信片直接绘制）
+  // 预加载本地内联 Base64 罗盘画芯（彻底规避 file:// 协议 Canvas 跨域污染）
+  const DIAL_SRC = window.WEATHER_DIAL_DATA_URL || 'assets/weather-dial-bg.png';
   const dialAsset = {
     img: new Image(),
     loaded: false
@@ -101,19 +102,19 @@
       renderPostcard();
     }
   };
-  dialAsset.img.src = 'assets/weather-dial-bg.png';
+  dialAsset.img.src = DIAL_SRC;
 
   const el = {
     panels: document.querySelectorAll('.step-panel'),
     serialCode: document.getElementById('serialCode'),
     todayDateDisplay: document.getElementById('todayDateDisplay'),
+    btnDateDisplay: document.getElementById('btnDateDisplay'),
+    coverDialImg: document.getElementById('coverDialImg'),
     startObserveBtn: document.getElementById('startObserveBtn'),
     coverNeedleLayer: document.getElementById('coverNeedleLayer'),
-    dialNeedleLayer: document.getElementById('dialNeedleLayer'),
-    weatherRegimeBadge: document.getElementById('weatherRegimeBadge'),
+    arcNeedleGroup: document.getElementById('arcNeedleGroup'),
     weatherHeadline: document.getElementById('weatherHeadline'),
-    coordText: document.getElementById('coordText'),
-    freqText: document.getElementById('freqText'),
+    weatherEnSub: document.getElementById('weatherEnSub'),
     metricPressure: document.getElementById('metricPressure'),
     metricVisibility: document.getElementById('metricVisibility'),
     metricClarity: document.getElementById('metricClarity'),
@@ -148,7 +149,7 @@
       week,
       displayZh: `${y}年${m}月${d}日 · ${week}`,
       displayDot: `${y}.${m}.${d} · ${week}`,
-      serial: `NO. ${y}·${m}${d}`,
+      serial: `NO. ${y}-${m}${d}`,
       fileStamp: `${y}${m}${d}`
     };
   }
@@ -220,14 +221,15 @@
     return Math.max(0, Math.min(120, base + offset));
   }
 
-  // 更新 Step 1 与 Step 2 罗盘叠加指针角度
-  function updateCompassNeedles(deg) {
-    const degStr = `${deg.toFixed(2)}deg`;
+  // 更新 Step 1 罗盘叠加指针（0°~120°）与 Step 2 半圆弧气象表指针（-80°~+80°）
+  function updateCompassNeedles(deg, val) {
     if (el.coverNeedleLayer) {
-      el.coverNeedleLayer.style.setProperty('--needle-deg', degStr);
+      el.coverNeedleLayer.style.setProperty('--needle-deg', `${deg.toFixed(2)}deg`);
     }
-    if (el.dialNeedleLayer) {
-      el.dialNeedleLayer.style.setProperty('--needle-deg', degStr);
+    if (el.arcNeedleGroup) {
+      const clampedVal = Math.max(0, Math.min(100, val));
+      const arcDeg = -80 + (clampedVal / 100) * 160;
+      el.arcNeedleGroup.setAttribute('transform', `rotate(${arcDeg.toFixed(2)} 72 70)`);
     }
   }
 
@@ -241,15 +243,15 @@
     root.setProperty('--paper', rgbStr(palette.paper));
     root.setProperty('--accent', rgbStr(palette.accent));
     root.setProperty('--accent-soft', rgbStr(palette.accent, 0.09));
-    root.setProperty('--wash-primary', rgbStr(palette.wash1, lerp(0.18, 0.3, norm).toFixed(2)));
-    root.setProperty('--wash-secondary', rgbStr(palette.wash2, lerp(0.16, 0.28, norm).toFixed(2)));
-    root.setProperty('--band-top', rgbStr(palette.wash1, lerp(0.16, 0.26, norm).toFixed(2)));
-    root.setProperty('--band-mid', rgbStr(palette.wash2, lerp(0.06, 0.12, norm).toFixed(2)));
+    root.setProperty('--wash-primary', rgbStr(palette.wash1, lerp(0.16, 0.26, norm).toFixed(2)));
+    root.setProperty('--wash-secondary', rgbStr(palette.wash2, lerp(0.14, 0.24, norm).toFixed(2)));
+    root.setProperty('--band-top', rgbStr(palette.wash1, lerp(0.14, 0.22, norm).toFixed(2)));
+    root.setProperty('--band-mid', rgbStr(palette.wash2, lerp(0.05, 0.1, norm).toFixed(2)));
 
-    el.weatherRegimeBadge.textContent = metrics.regime;
     el.weatherHeadline.textContent = metrics.headline;
-    el.coordText.textContent = metrics.coord;
-    el.freqText.textContent = `${metrics.freq} Hz`;
+    if (el.weatherEnSub) {
+      el.weatherEnSub.textContent = metrics.enSub;
+    }
     el.metricPressure.innerHTML = `${metrics.pressure} <small>hPa</small>`;
     el.metricVisibility.innerHTML = `${metrics.visibility} <small>km</small>`;
     el.metricClarity.innerHTML = `${metrics.clarity} <small>%</small>`;
@@ -258,7 +260,7 @@
     el.sliderValueText.textContent = `${Math.round(val)}%`;
     el.step3SummaryText.textContent = `${metrics.scenarioLabel} · ${metrics.headline} · 晴空 ${metrics.clarity}%`;
 
-    updateCompassNeedles(needleDeg !== undefined ? needleDeg : computeNeedleDeg(state.scenario, val));
+    updateCompassNeedles(needleDeg !== undefined ? needleDeg : computeNeedleDeg(state.scenario, val), val);
   }
 
   // 高阻尼平滑插值循环（滑块数值与罗盘指针同步微阻尼缓动）
@@ -788,8 +790,14 @@
 
   // 初始化入口
   function init() {
+    if (el.coverDialImg) {
+      el.coverDialImg.src = DIAL_SRC;
+    }
     el.serialCode.textContent = state.dateInfo.serial;
     el.todayDateDisplay.textContent = state.dateInfo.displayZh;
+    if (el.btnDateDisplay) {
+      el.btnDateDisplay.textContent = state.dateInfo.displayZh;
+    }
     state.needleAngle = computeNeedleDeg(state.scenario, state.currentValue);
     state.targetNeedleAngle = state.needleAngle;
     pickRandomQuote();
