@@ -1,1098 +1,1395 @@
+/* 青年情绪气象台 · 双层遮罩与 GSAP 编排引擎
+ * 核心机制复用自 finesse-ui/examples/studio-quiet-luxury.html：
+ * 1) Dual-layer radial CSS mask + requestAnimationFrame lerp 缓动
+ * 2) GSAP Timeline 出版物节奏开场演出
+ * 并扩展为手机/桌面双端可亲手操控的“雾雨 → 暖晴”全景联动转场
+ */
 (() => {
   'use strict';
 
-  // 4 个校园生活场景的低饱和自然印刷色配置（保持温润暖米白棉纸感统一，仅调色温与单一强调色）
-  const SCENARIOS = {
-    ddl: {
-      id: 'ddl',
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const editorialFrame = document.getElementById('editorialFrame');
+  const cottonSheet    = document.getElementById('cottonSheet');
+  const stage          = document.getElementById('stage');
+  const stageWash      = document.getElementById('stagePaperWash');
+  const editorialScrim = document.getElementById('editorialScrim');
+  const overlay        = document.getElementById('editorialOverlay');
+  const layerMist      = document.getElementById('layerMist');
+  const layerMid       = document.getElementById('layerMid');
+  const layerClear     = document.getElementById('layerClear');
+  const sunbeam        = document.getElementById('paperSunbeam');
+  const cursorDot      = document.getElementById('cursorDot');
+  const cursorRing     = document.getElementById('cursorRing');
+  const stageHint      = document.getElementById('stageHint');
+
+  const weatherLabel  = document.getElementById('weatherLabel');
+  const poemLine      = document.getElementById('poemLine');
+  const valPressure   = document.getElementById('valPressure');
+  const valHumidity   = document.getElementById('valHumidity');
+  const valVisibility = document.getElementById('valVisibility');
+  const valProgress   = document.getElementById('valProgress');
+
+  const dialTrack = document.getElementById('dialTrack');
+  const dialFill  = document.getElementById('dialFill');
+  const dialThumb = document.getElementById('dialThumb');
+  const btnMist   = document.getElementById('btnMist');
+  const btnClear  = document.getElementById('btnClear');
+
+  const sceneTabs     = Array.from(document.querySelectorAll('.scene-tab'));
+  const btnOpenNote   = document.getElementById('btnOpenNote');
+
+  /* 第二幕：裸棉纸信笺元素 */
+  const letterLayer         = document.getElementById('letterLayer');
+  const letterTopBar        = document.getElementById('letterTopBar');
+  const letterArtWindow     = document.getElementById('letterArtWindow');
+  const letterPaperBody     = document.getElementById('letterPaperBody');
+  const letterWeatherTitle  = document.getElementById('letterWeatherTitle');
+  const letterValPressure   = document.getElementById('letterValPressure');
+  const letterValHumidity   = document.getElementById('letterValHumidity');
+  const letterValVisibility = document.getElementById('letterValVisibility');
+  const letterDateText      = document.getElementById('letterDateText');
+  const letterProseTools    = document.getElementById('letterProseTools');
+  const letterStampBar      = document.getElementById('letterStampBar');
+  const btnCloseNote        = document.getElementById('btnCloseNote');
+  const noteSceneTag        = document.getElementById('noteSceneTag');
+  const noteClarityTag      = document.getElementById('noteClarityTag');
+  const noteInput           = document.getElementById('noteInput');
+  const noteCount           = document.getElementById('noteCount');
+  const btnShuffleNote      = document.getElementById('btnShuffleNote');
+  const authorInput         = document.getElementById('authorInput');
+  const btnStamp            = document.getElementById('btnStampPostcard');
+
+  /* 第三幕：落章与暖调展桌元素 */
+  const cinnabarStamp      = document.getElementById('cinnabarStamp');
+  const postcardPrintLayer = document.getElementById('postcardPrintLayer');
+  const postcardBaseImg    = document.getElementById('postcardBaseImg');
+  const postcardImg        = document.getElementById('postcardImg');
+  const postcardSheen      = document.getElementById('postcardSheen');
+  const deskArchiveTop     = document.getElementById('deskArchiveTop');
+  const deskArchiveBottom  = document.getElementById('deskArchiveBottom');
+  const btnReobserve       = document.getElementById('btnReobserve');
+  const btnDownload        = document.getElementById('btnDownloadPostcard');
+
+  /* ── 4 个校园生活场景配置（克制真实的去 AI 味校园实况语料） ── */
+  const SCENES = {
+    sprint: {
+      id: 'sprint',
       label: '赶工冲刺',
-      hint: '截止前 · 埋头推进',
-      coord: '31.14°N · 121.43°E',
-      ribbon: '#8da4ba',
-      headlines: ['低云压顶', '云缝透亮', '清透收尾'],
-      enSub: ['LOW OVERCAST', 'PARTING CLOUDS', 'CLEAR FINISH'],
-      stops: [
-        { paper: [243, 238, 229], wash1: [118, 136, 154], wash2: [168, 166, 160], accent: [52, 78, 104] },
-        { paper: [246, 242, 234], wash1: [112, 146, 174], wash2: [198, 184, 162], accent: [48, 86, 124] },
-        { paper: [248, 244, 236], wash1: [108, 152, 188], wash2: [222, 196, 158], accent: [43, 94, 138] }
+      clarity: 0.22,
+      poem: 'ddl 逼近前气压总偏低，先把眼前这一页写完再抬头。',
+      notes: [
+        '离提交还剩三小时，打印店排队时反而彻底静了下来。',
+        '改完第七版汇报页，走廊尽头的天色刚好亮了一格。',
+        '咖啡已经见底，但这一段论据终于自己接上了。',
+        '桌角便利贴撕掉一半，雨声听起来也没那么吵了。'
       ]
     },
     study: {
       id: 'study',
       label: '深夜自习',
-      hint: '台灯下 · 慢慢理顺',
-      coord: '31.15°N · 121.51°E',
-      ribbon: '#96a89c',
-      headlines: ['夜雾偏浓', '灯下微暖', '夜色澄明'],
-      enSub: ['NIGHT MIST', 'DESK LAMP WARMTH', 'CLEAR MIDNIGHT'],
-      stops: [
-        { paper: [243, 238, 228], wash1: [116, 136, 128], wash2: [174, 160, 138], accent: [46, 82, 72] },
-        { paper: [246, 241, 232], wash1: [122, 148, 138], wash2: [204, 178, 138], accent: [48, 94, 78] },
-        { paper: [248, 244, 235], wash1: [132, 160, 146], wash2: [222, 192, 144], accent: [54, 104, 84] }
+      clarity: 0.44,
+      poem: '台灯照亮的那一方书桌，是晚风替你留住的安静角落。',
+      notes: [
+        '图书馆闭馆铃响起前，把最后一章批注补齐了。',
+        '十一点的自习室只剩翻页声，心里难得没有杂音。',
+        '从教学楼出来撞见一点晚风，脑子里的雾散了大半。',
+        '今天没刷完所有题，但弄懂了卡了三天的那一步。'
       ]
     },
-    dopamine: {
-      id: 'dopamine',
+    flow: {
+      id: 'flow',
       label: '状态在线',
-      hint: '节奏顺手 · 精力回升',
-      coord: '30.84°N · 121.50°E',
-      ribbon: '#c99b7c',
-      headlines: ['微阴待晴', '午后暖阳', '晴朗干爽'],
-      enSub: ['LIGHT HAZE', 'WARM AFTERNOON', 'CRISP SUNLIGHT'],
-      stops: [
-        { paper: [245, 239, 230], wash1: [170, 132, 114], wash2: [196, 172, 148], accent: [134, 76, 56] },
-        { paper: [247, 242, 233], wash1: [190, 142, 112], wash2: [222, 188, 148], accent: [152, 82, 54] },
-        { paper: [249, 244, 235], wash1: [206, 148, 108], wash2: [232, 200, 150], accent: [164, 88, 52] }
+      clarity: 0.78,
+      poem: '气压稳稳回升，今天手头的每一件小事都落在了节拍上。',
+      notes: [
+        '早八没迟到，顺手把拖了一周的课程笔记整理完了。',
+        '小组讨论一拍即合，连回寝室的步子都轻快了不少。',
+        '午后窗边光线正好，写字时觉得一切都在掌控里。',
+        '按清单划掉四件待办，今天值得给自己留一杯热茶。'
       ]
     },
-    breeze: {
-      id: 'breeze',
+    walk: {
+      id: 'walk',
       label: '出门透气',
-      hint: '走走停停 · 暂离屏幕',
-      coord: '30.85°N · 121.52°E',
-      ribbon: '#8eab9f',
-      headlines: ['微风起岚', '和风少云', '开阔晴空'],
-      enSub: ['LIGHT BREEZE', 'SCATTERED CLOUDS', 'OPEN SKY'],
-      stops: [
-        { paper: [243, 239, 230], wash1: [118, 146, 138], wash2: [170, 178, 166], accent: [52, 92, 84] },
-        { paper: [246, 242, 233], wash1: [124, 158, 148], wash2: [192, 198, 178], accent: [54, 104, 94] },
-        { paper: [248, 244, 236], wash1: [130, 170, 158], wash2: [210, 212, 184], accent: [56, 112, 100] }
+      clarity: 0.94,
+      poem: '合上屏幕走去操场吹会儿风，云层会自己让出晴空。',
+      notes: [
+        '沿着操场慢走三圈，把积了一周的闷气交给了晚风。',
+        '食堂门口的桂花树影很长，突然不急着赶回宿舍了。',
+        '抬头看了一眼云，发现今天根本不需要给自己打满分。',
+        '和朋友并肩走了半条林荫道，很多事说着说着就轻了。'
       ]
     }
   };
 
-  // 15 条去 AI 味、带大学生日常观察感的真实短句
-  const QUOTES = [
-    '今天效率一般，但把最拖延的那件事开了个头。',
-    '图书馆闭馆音乐响起来的时候，反倒最容易写完最后两段。',
-    '午饭后在校园里绕了一圈，吹了十分钟风，脑子清醒不少。',
-    '待办清单划掉一半，剩下的留给明天上午，今天先到这里。',
-    '窗外天色暗得比昨天早，好在桌上的热美式还没凉透。',
-    '刚才卡住的那道题终于顺通了，合上本子的时候长舒一口气。',
-    '今天没安排太多事，在宿舍听完一张专辑，难得松快。',
-    '傍晚去食堂的路上看到一点晚霞，顺手拍了张没构图的照片。',
-    '进度比计划慢了半拍，不过一步步往前挪，总归在靠近终点。',
-    '耳机戴久了有点闷，摘下来听会儿楼下打球的声音也挺好。',
-    '这周课排得满，趁晚自习前去买杯热的，给自己缓二十分钟。',
-    '有些事一时想不明白，睡一觉起来再看，通常没那么棘手。',
-    '刚交完一份作业，虽然还有下一份，但此刻先安心歇会儿。',
-    '天有点阴，不太想说话，安安静静看几页书也很舒服。',
-    '记录一下今天的天气和状态，过阵子翻出来看应该挺有意思。'
+  /* ── 状态机（连续晴度 0 = 雾雨，1 = 暖晴） ── */
+  const state = {
+    clarity: 0,         // 当前插值晴度
+    targetClarity: 0,   // 目标晴度
+    cx: 0,              // 遮罩圆心 X（相对 stage）
+    cy: 0,              // 遮罩圆心 Y（相对 stage）
+    tx: 0,              // 目标圆心 X
+    ty: 0,              // 目标圆心 Y
+    mx: -400,           // 视口光标 X
+    my: -400,           // 视口光标 Y
+    tmx: -400,
+    tmy: -400,
+    peekRadius: 0,      // 局部探照半径（鼠标/指尖轻拭）
+    targetPeek: 0,
+    isPointerInside: false,
+    isDraggingDial: false,
+    hasInteracted: false,
+    lastPoemBand: -1,
+    lastBadgeBand: -1,
+    stageW: 414,
+    stageH: 844,
+    maxDiag: 960,
+    activeScene: 'sprint',
+    noteIndexByScene: { sprint: 0, study: 0, flow: 0, walk: 0 },
+    userEditedNote: false,
+    activeOverlay: 'none', // 'none' | 'note' | 'postcard'
+    isTransitioning: false,
+    entranceScale: 1,
+    savedScrollY: 0,
+    lastPostcardUrl: ''
+  };
+
+  /* ── 预加载三帧同源水彩画芯（用于离屏 Canvas 1080×1800 合成） ── */
+  const artFrames = { mist: null, mid: null, clear: null };
+  function preloadArtFrame(key, src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => { artFrames[key] = img; resolve(img); };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+  const artFramesReady = Promise.all([
+    preloadArtFrame('mist', './assets/frame_01.webp'),
+    preloadArtFrame('mid', './assets/frame_14.webp'),
+    preloadArtFrame('clear', './assets/frame_28.webp')
+  ]);
+
+  const POEMS = [
+    '把潮湿的心事交给棉纸，雨声会替你慢慢晾干。',
+    '云层松动了一道缝隙，纸面开始渗出温热的底色。',
+    '晴朗不是遗忘阴雨，而是终于看清了风来的方向。'
   ];
 
-  const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // 各场景实时气压波形特征（基础波数、振幅比例、二次谐波权重）
-  const WAVE_PROFILES = {
-    ddl: { cycles: 3.6, amp: 0.78, harmonic: 0.34, speed: 0.036 },
-    study: { cycles: 2.1, amp: 0.44, harmonic: 0.16, speed: 0.022 },
-    dopamine: { cycles: 3.0, amp: 0.68, harmonic: 0.24, speed: 0.032 },
-    breeze: { cycles: 1.7, amp: 0.52, harmonic: 0.12, speed: 0.025 }
-  };
-
-  const state = {
-    step: 1,
-    scenario: 'ddl',
-    targetValue: 55,
-    currentValue: 55,
-    needleAngle: 66,
-    targetNeedleAngle: 66,
-    arcAngle: 2,
-    arcVelocity: 0,
-    targetArcAngle: 2,
-    wavePhase: 0,
-    waveCycles: 3.2,
-    waveAmp: 0.65,
-    waveHarmonic: 0.28,
-    waveSpeed: 0.03,
-    quoteIndex: -1,
-    postcardDataUrl: '',
-    dateInfo: getTodayInfo()
-  };
-
-  // 预加载本地内联 Base64 罗盘画芯（彻底规避 file:// 协议 Canvas 跨域污染）
-  const DIAL_SRC = window.WEATHER_DIAL_DATA_URL || 'assets/weather-dial-bg.png';
-  const dialAsset = {
-    img: new Image(),
-    loaded: false
-  };
-  dialAsset.img.onload = () => {
-    dialAsset.loaded = true;
-    if (state.step === 4) {
-      renderPostcard();
-    }
-  };
-  dialAsset.img.src = DIAL_SRC;
-
-  const el = {
-    panels: document.querySelectorAll('.step-panel'),
-    serialCode: document.getElementById('serialCode'),
-    todayDateDisplay: document.getElementById('todayDateDisplay'),
-    btnDateDisplay: document.getElementById('btnDateDisplay'),
-    coverDialImg: document.getElementById('coverDialImg'),
-    startObserveBtn: document.getElementById('startObserveBtn'),
-    coverNeedleLayer: document.getElementById('coverNeedleLayer'),
-    arcNeedleGroup: document.getElementById('arcNeedleGroup'),
-    weatherHeadline: document.getElementById('weatherHeadline'),
-    weatherEnSub: document.getElementById('weatherEnSub'),
-    metricPressure: document.getElementById('metricPressure'),
-    metricVisibility: document.getElementById('metricVisibility'),
-    metricClarity: document.getElementById('metricClarity'),
-    pressureWaveCanvas: document.getElementById('pressureWaveCanvas'),
-    waveFreqText: document.getElementById('waveFreqText'),
-    scenarioHint: document.getElementById('scenarioHint'),
-    scenarioBtns: document.querySelectorAll('.scenario-btn'),
-    weatherSlider: document.getElementById('weatherSlider'),
-    sliderFill: document.getElementById('sliderFill'),
-    sliderValueText: document.getElementById('sliderValueText'),
-    step3SummaryText: document.getElementById('step3SummaryText'),
-    nicknameInput: document.getElementById('nicknameInput'),
-    messageInput: document.getElementById('messageInput'),
-    charCounter: document.getElementById('charCounter'),
-    shuffleQuoteBtn: document.getElementById('shuffleQuoteBtn'),
-    generatePostcardBtn: document.getElementById('generatePostcardBtn'),
-    postcardCanvas: document.getElementById('postcardCanvas'),
-    postcardSlotWrap: document.getElementById('postcardSlotWrap'),
-    postcardFrame: document.getElementById('postcardFrame'),
-    postcardImage: document.getElementById('postcardImage'),
-    downloadBtn: document.getElementById('downloadBtn'),
-    restartBtn: document.getElementById('restartBtn'),
-    toast: document.getElementById('toast')
-  };
-
-  function getTodayInfo() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    const week = WEEKDAYS[now.getDay()];
-    return {
-      year: y,
-      month: m,
-      day: d,
-      week,
-      displayZh: `${y}年${m}月${d}日 · ${week}`,
-      displayDot: `${y}.${m}.${d} · ${week}`,
-      serial: `NO. ${y}-${m}${d}`,
-      fileStamp: `${y}${m}${d}`
-    };
-  }
+  const BADGES = [
+    '低气压 · 细雨微凉',
+    '云隙透光 · 雾散风轻',
+    '高气压 · 清透暖晴'
+  ];
 
   function lerp(a, b, t) {
     return a + (b - a) * t;
   }
 
-  function lerpRGB(c1, c2, t) {
-    return [
-      Math.round(lerp(c1[0], c2[0], t)),
-      Math.round(lerp(c1[1], c2[1], t)),
-      Math.round(lerp(c1[2], c2[2], t))
-    ];
+  function clamp(v, min, max) {
+    return Math.min(max, Math.max(min, v));
   }
 
-  function rgbStr(rgb, alpha) {
-    return alpha === undefined
-      ? `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`
-      : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
-  }
-
-  function getInterpolatedPalette(scenarioId, val) {
-    const sc = SCENARIOS[scenarioId] || SCENARIOS.ddl;
-    const norm = Math.max(0, Math.min(100, val)) / 100;
-    const seg = norm <= 0.5 ? 0 : 1;
-    const localT = seg === 0 ? norm * 2 : (norm - 0.5) * 2;
-    const sA = sc.stops[seg];
-    const sB = sc.stops[seg + 1];
-
-    return {
-      paper: lerpRGB(sA.paper, sB.paper, localT),
-      wash1: lerpRGB(sA.wash1, sB.wash1, localT),
-      wash2: lerpRGB(sA.wash2, sB.wash2, localT),
-      accent: lerpRGB(sA.accent, sB.accent, localT)
-    };
-  }
-
-  function getWeatherMetrics(scenarioId, val) {
-    const sc = SCENARIOS[scenarioId] || SCENARIOS.ddl;
-    const norm = Math.max(0, Math.min(100, val)) / 100;
-    const regimeIdx = val < 34 ? 0 : val < 67 ? 1 : 2;
-    const regimeLabels = ['低气压', '渐转多云', '晴朗'];
-
-    const pressure = Math.round(lerp(996, 1026, norm));
-    const visibility = lerp(2.8, 24.5, norm).toFixed(1);
-    const clarity = Math.round(lerp(16, 98, norm));
-    const freq = Math.round(lerp(396, 528, norm));
-
-    return {
-      scenarioLabel: sc.label,
-      scenarioHint: sc.hint,
-      coord: sc.coord,
-      regime: regimeLabels[regimeIdx],
-      headline: sc.headlines[regimeIdx],
-      enSub: sc.enSub[regimeIdx],
-      pressure,
-      visibility,
-      clarity,
-      freq
-    };
-  }
-
-  // 计算罗盘指针角度（0° 到 120° 扇区，叠加场景微偏置后钳位）
-  const SCENARIO_ANGLE_OFFSET = { ddl: -6, study: -2, dopamine: 6, breeze: 2 };
-  function computeNeedleDeg(scenarioId, val) {
-    const base = (Math.max(0, Math.min(100, val)) / 100) * 120;
-    const offset = SCENARIO_ANGLE_OFFSET[scenarioId] || 0;
-    return Math.max(0, Math.min(120, base + offset));
-  }
-
-  // 计算 Step 2 半圆弧气象表指针目标角度（-80°~+80°，叠加场景微偏置让切换场景具机械惯性回弹）
-  function computeArcDeg(scenarioId, val) {
-    const clampedVal = Math.max(0, Math.min(100, val));
-    const offset = (SCENARIO_ANGLE_OFFSET[scenarioId] || 0) * 1.4;
-    return Math.max(-80, Math.min(80, -80 + (clampedVal / 100) * 160 + offset));
-  }
-
-  // 更新 Step 1 罗盘叠加指针（0°~120°）与 Step 2 半圆弧气象表指针（-80°~+80°）
-  function updateCompassNeedles(deg, arcDeg) {
-    if (el.coverNeedleLayer) {
-      el.coverNeedleLayer.style.setProperty('--needle-deg', `${deg.toFixed(2)}deg`);
+  function measureStage() {
+    const rect = editorialFrame.getBoundingClientRect();
+    state.stageW = rect.width || 414;
+    state.stageH = rect.height || 844;
+    state.maxDiag = Math.hypot(state.stageW, state.stageH) * 1.18;
+    if (!state.hasInteracted) {
+      state.cx = state.tx = state.stageW * 0.56;
+      state.cy = state.ty = state.stageH * 0.44;
     }
-    if (el.arcNeedleGroup) {
-      const target = arcDeg !== undefined ? arcDeg : computeArcDeg(state.scenario, state.currentValue);
-      el.arcNeedleGroup.setAttribute('transform', `rotate(${target.toFixed(2)} 72 70)`);
+    if (!state.isTransitioning && state.activeOverlay === 'postcard') {
+      applyPostcardSettledLayout();
     }
   }
 
-  // 应用当前平滑插值后的杂志色温与观测指标
-  function applyVisualState(val, needleDeg, arcDeg) {
-    const palette = getInterpolatedPalette(state.scenario, val);
-    const metrics = getWeatherMetrics(state.scenario, val);
-    const norm = val / 100;
-    const root = document.documentElement.style;
-
-    const sc = SCENARIOS[state.scenario] || SCENARIOS.ddl;
-    root.setProperty('--paper', rgbStr(palette.paper));
-    root.setProperty('--accent', rgbStr(palette.accent));
-    root.setProperty('--accent-soft', rgbStr(palette.accent, 0.09));
-    root.setProperty('--ribbon-color', sc.ribbon || '#8da4ba');
-    root.setProperty('--wash-primary', rgbStr(palette.wash1, lerp(0.16, 0.26, norm).toFixed(2)));
-    root.setProperty('--wash-secondary', rgbStr(palette.wash2, lerp(0.14, 0.24, norm).toFixed(2)));
-    root.setProperty('--band-top', rgbStr(palette.wash1, lerp(0.14, 0.22, norm).toFixed(2)));
-    root.setProperty('--band-mid', rgbStr(palette.wash2, lerp(0.05, 0.1, norm).toFixed(2)));
-
-    el.weatherHeadline.textContent = metrics.headline;
-    if (el.weatherEnSub) {
-      el.weatherEnSub.textContent = metrics.enSub;
+  function dismissHint() {
+    if (!state.hasInteracted) {
+      state.hasInteracted = true;
+      stageHint.classList.add('is-hidden');
     }
-    el.metricPressure.innerHTML = `${metrics.pressure} <small>hPa</small>`;
-    el.metricVisibility.innerHTML = `${metrics.visibility} <small>km</small>`;
-    el.metricClarity.innerHTML = `${metrics.clarity} <small>%</small>`;
-    if (el.waveFreqText) {
-      el.waveFreqText.textContent = `${metrics.freq} Hz`;
-    }
-    el.scenarioHint.textContent = metrics.scenarioHint;
-    el.sliderFill.style.width = `${val}%`;
-    el.sliderValueText.textContent = `${Math.round(val)}%`;
-    el.step3SummaryText.textContent = `${metrics.scenarioLabel} · ${metrics.headline} · 晴空 ${metrics.clarity}%`;
-
-    updateCompassNeedles(
-      needleDeg !== undefined ? needleDeg : computeNeedleDeg(state.scenario, val),
-      arcDeg !== undefined ? arcDeg : state.arcAngle
-    );
   }
 
-  // 高阻尼数值滚跳 + 二阶弹簧机械仪表微回弹循环
-  let animRafId = null;
-  function stepSmoothTransition() {
-    if (prefersReducedMotion) {
-      state.currentValue = state.targetValue;
-      state.needleAngle = state.targetNeedleAngle;
-      state.arcAngle = state.targetArcAngle;
-      state.arcVelocity = 0;
-      applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
-      drawPressureWaveFrame(true);
-      animRafId = null;
-      return;
+  function setTargetClarity(next, immediate) {
+    const v = clamp(next, 0, 1);
+    state.targetClarity = v;
+    if (immediate || reducedMotion) {
+      state.clarity = v;
+      renderVisuals();
     }
+    syncControlsUI(v);
+  }
 
-    const valDiff = state.targetValue - state.currentValue;
-    const angDiff = state.targetNeedleAngle - state.needleAngle;
-    const arcDiff = state.targetArcAngle - state.arcAngle;
+  function syncControlsUI(v) {
+    const pct = Math.round(v * 100);
+    dialFill.style.width = pct + '%';
+    dialThumb.style.left = pct + '%';
+    dialTrack.setAttribute('aria-valuenow', String(pct));
+    dialTrack.setAttribute('aria-valuetext', (pct < 35 ? '雾雨 ' : pct > 65 ? '暖晴 ' : '转晴中 ') + pct + '%');
 
-    // 半圆弧仪表指针：二阶欠阻尼弹簧（真实机械惯性与克制微回弹）
-    state.arcVelocity = (state.arcVelocity + arcDiff * 0.15) * 0.72;
-    state.arcAngle += state.arcVelocity;
+    const isMist = v < 0.5;
+    btnMist.classList.toggle('is-active', isMist);
+    btnMist.setAttribute('aria-pressed', String(isMist));
+    btnClear.classList.toggle('is-active', !isMist);
+    btnClear.setAttribute('aria-pressed', String(!isMist));
+  }
 
-    const moving =
-      Math.abs(valDiff) > 0.06 ||
-      Math.abs(angDiff) > 0.06 ||
-      Math.abs(arcDiff) > 0.08 ||
-      Math.abs(state.arcVelocity) > 0.08;
-
-    if (moving) {
-      state.currentValue += valDiff * 0.16;
-      state.needleAngle += angDiff * 0.13;
-      applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
-      animRafId = window.requestAnimationFrame(stepSmoothTransition);
+  function setPoemText(text) {
+    if (poemLine.textContent === text) return;
+    if (window.gsap && !reducedMotion) {
+      gsap.killTweensOf(poemLine);
+      gsap.to(poemLine, {
+        opacity: 0,
+        duration: 0.16,
+        onComplete: () => {
+          poemLine.textContent = text;
+          gsap.to(poemLine, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+        }
+      });
     } else {
-      state.currentValue = state.targetValue;
-      state.needleAngle = state.targetNeedleAngle;
-      state.arcAngle = state.targetArcAngle;
-      state.arcVelocity = 0;
-      applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
-      animRafId = null;
+      poemLine.textContent = text;
     }
   }
 
-  function scheduleSmoothTransition() {
-    if (!animRafId) {
-      animRafId = window.requestAnimationFrame(stepSmoothTransition);
+  function updateEditorialCopy(c) {
+    // 精密气象读数实时插值
+    const pressure = lerp(1004.2, 1018.6, c);
+    const humidity = Math.round(lerp(88, 52, c));
+    const visibility = lerp(1.4, 12.0, c);
+    const pct = Math.round(c * 100);
+
+    valPressure.textContent = pressure.toFixed(1);
+    valHumidity.textContent = humidity + '%';
+    valVisibility.textContent = visibility.toFixed(1) + ' km';
+    valProgress.textContent = '晴度 ' + String(pct).padStart(2, '0') + '%';
+
+    // 第二幕裸棉纸信笺同步更新
+    letterValPressure.textContent = pressure.toFixed(1);
+    letterValHumidity.textContent = humidity + '%';
+    letterValVisibility.textContent = visibility.toFixed(1) + ' km';
+    noteClarityTag.textContent = '晴度 ' + String(pct).padStart(2, '0') + '%';
+
+    const band = c < 0.34 ? 0 : (c < 0.68 ? 1 : 2);
+    if (band !== state.lastBadgeBand) {
+      state.lastBadgeBand = band;
+      weatherLabel.textContent = BADGES[band];
+      letterWeatherTitle.textContent = BADGES[band];
     }
-  }
-
-  // Step 2 实时 1px 墨线气压记录波形（非当前屏自动暂停防耗电）
-  let waveRafId = null;
-  let waveCtx = null;
-  let waveW = 0;
-  let waveH = 0;
-
-  function resizeWaveCanvas() {
-    const canvas = el.pressureWaveCanvas;
-    if (!canvas) return false;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 6) return false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const nextW = Math.round(rect.width * dpr);
-    const nextH = Math.round(rect.height * dpr);
-    if (canvas.width !== nextW || canvas.height !== nextH) {
-      canvas.width = nextW;
-      canvas.height = nextH;
-    }
-    waveW = rect.width;
-    waveH = rect.height;
-    waveCtx = canvas.getContext('2d');
-    waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return true;
-  }
-
-  function drawPressureWaveFrame(isStatic) {
-    if (!resizeWaveCanvas() || !waveCtx) return;
-    const profile = WAVE_PROFILES[state.scenario] || WAVE_PROFILES.ddl;
-    const norm = state.currentValue / 100;
-    const targetCycles = profile.cycles * lerp(1.35, 0.72, norm);
-    const targetAmp = profile.amp * lerp(1.18, 0.58, norm);
-    const targetHarmonic = profile.harmonic * lerp(1.25, 0.55, norm);
-    const targetSpeed = profile.speed * lerp(1.28, 0.72, norm);
-
-    if (isStatic) {
-      state.waveCycles = targetCycles;
-      state.waveAmp = targetAmp;
-      state.waveHarmonic = targetHarmonic;
-      state.waveSpeed = targetSpeed;
-    } else {
-      state.waveCycles += (targetCycles - state.waveCycles) * 0.08;
-      state.waveAmp += (targetAmp - state.waveAmp) * 0.08;
-      state.waveHarmonic += (targetHarmonic - state.waveHarmonic) * 0.08;
-      state.waveSpeed += (targetSpeed - state.waveSpeed) * 0.08;
-      state.wavePhase += state.waveSpeed;
+    if (band !== state.lastPoemBand && state.lastPoemBand !== -2) {
+      state.lastPoemBand = band;
+      setPoemText(POEMS[band]);
     }
 
-    const ctx = waveCtx;
-    const midY = waveH / 2;
-    const maxAmp = waveH * 0.4;
+    // 主题状态与强调色平滑联动
+    document.body.dataset.state = c > 0.52 ? 'clear' : 'mist';
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--clarity', c.toFixed(3));
+    const accentR = Math.round(lerp(169, 240, c));
+    const accentG = Math.round(lerp(194, 200, c));
+    const accentB = Math.round(lerp(214, 140, c));
+    rootStyle.setProperty('--accent', `rgb(${accentR}, ${accentG}, ${accentB})`);
+  }
 
-    ctx.clearRect(0, 0, waveW, waveH);
+  function renderVisuals() {
+    const c = state.clarity;
 
-    // 极淡中轴基准虚线
-    ctx.save();
-    ctx.beginPath();
-    ctx.setLineDash([2, 3]);
-    ctx.moveTo(0, midY);
-    ctx.lineTo(waveW, midY);
-    ctx.strokeStyle = 'rgba(36, 32, 27, 0.14)';
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-    ctx.restore();
+    // 1. 双层径向软羽化遮罩（全景晴度半径 + 局部探照半径融合）
+    const macroRadius = c > 0.002 ? Math.pow(c, 1.08) * state.maxDiag : 0;
+    const effectiveRadius = Math.max(macroRadius, state.peekRadius);
 
-    // 1px 墨线气压波形（左端柔化、右端衔接近实时记录仪针尖）
-    const palette = getInterpolatedPalette(state.scenario, state.currentValue);
-    const penX = Math.max(12, waveW - 6);
-    const stepPx = 2;
-    let penY = midY;
+    // 当完全放晴时把软边平滑推满，避免角落残留雾边
+    const innerStop = lerp(40, 86, clamp(c * 1.15, 0, 1));
+    const midStop = lerp(66, 96, clamp(c * 1.15, 0, 1));
+    const maskStr = `radial-gradient(circle ${effectiveRadius.toFixed(1)}px at ${state.cx.toFixed(1)}px ${state.cy.toFixed(1)}px, #000 ${innerStop.toFixed(1)}%, rgba(0,0,0,0.56) ${midStop.toFixed(1)}%, transparent 100%)`;
+    layerClear.style.maskImage = maskStr;
+    layerClear.style.webkitMaskImage = maskStr;
 
-    ctx.beginPath();
-    for (let x = 0; x <= penX; x += stepPx) {
-      const u = x / penX;
-      const env = Math.sin(u * Math.PI * 0.82);
-      const theta = u * Math.PI * 2 * state.waveCycles + state.wavePhase;
-      const yOffset =
-        (Math.sin(theta) + state.waveHarmonic * Math.sin(theta * 2.15 - state.wavePhase * 0.6)) *
-        (maxAmp * state.waveAmp * (0.28 + 0.72 * env));
-      const y = midY + yOffset;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-      penY = y;
+    // 2. 水彩过渡层（frame_14）在过渡中段柔化笔触衔接
+    const midOpacity = Math.sin(clamp(c, 0, 1) * Math.PI) * 0.62;
+    layerMid.style.opacity = midOpacity.toFixed(3);
+
+    // 3. 微妙视差（跟随晴度与探照圆心偏移，形成博物馆画框纵深感）
+    const normX = (state.cx / state.stageW - 0.5) * 2; // -1..1
+    const normY = (state.cy / state.stageH - 0.5) * 2;
+    const px = normX * -7;
+    const py = normY * -7;
+
+    layerMist.style.transform = `translate3d(${(px * 0.55).toFixed(2)}px, ${(py * 0.55).toFixed(2)}px, 0) scale(${((1.02 + c * 0.025) * state.entranceScale).toFixed(4)})`;
+    layerMid.style.transform = `translate3d(${(px * 0.8).toFixed(2)}px, ${(py * 0.8).toFixed(2)}px, 0) scale(${(1.035 - c * 0.01).toFixed(4)})`;
+    layerClear.style.transform = `translate3d(${(px * 1.05).toFixed(2)}px, ${(py * 1.05).toFixed(2)}px, 0) scale(${(1.045 - c * 0.03).toFixed(4)})`;
+
+    // 4. 棉纸暖阳斜照漏影
+    sunbeam.style.opacity = (clamp((c - 0.18) / 0.82, 0, 1) * 0.92).toFixed(3);
+    sunbeam.style.transform = `translate3d(${lerp(-4, 2, c).toFixed(2)}%, ${lerp(-2, 1, c).toFixed(2)}%, 0)`;
+
+    // 5. 光标随动更新
+    cursorDot.style.left = state.mx.toFixed(1) + 'px';
+    cursorDot.style.top = state.my.toFixed(1) + 'px';
+    cursorRing.style.left = state.mx.toFixed(1) + 'px';
+    cursorRing.style.top = state.my.toFixed(1) + 'px';
+
+    updateEditorialCopy(c);
+  }
+
+  /* ── 主动画循环（源自 studio-quiet-luxury.html 的 lerp tick） ── */
+  function tick() {
+    const smooth = reducedMotion ? 1 : 0.095;
+    state.clarity = lerp(state.clarity, state.targetClarity, smooth);
+    state.cx = lerp(state.cx, state.tx, reducedMotion ? 1 : 0.11);
+    state.cy = lerp(state.cy, state.ty, reducedMotion ? 1 : 0.11);
+    state.mx = lerp(state.mx, state.tmx, 0.16);
+    state.my = lerp(state.my, state.tmy, 0.16);
+    state.peekRadius = lerp(state.peekRadius, state.targetPeek, reducedMotion ? 1 : 0.09);
+
+    renderVisuals();
+    requestAnimationFrame(tick);
+  }
+
+  /* ── 画幅交互：桌面鼠标探照 + 移动端指尖轻拭 + 双击全景切换 ── */
+  stage.addEventListener('pointermove', (e) => {
+    if (state.activeOverlay !== 'none') return;
+    const rect = stage.getBoundingClientRect();
+    state.tx = e.clientX - rect.left;
+    state.ty = e.clientY - rect.top;
+    state.tmx = e.clientX;
+    state.tmy = e.clientY;
+
+    if (e.pointerType === 'mouse') {
+      state.isPointerInside = true;
+      state.targetPeek = Math.min(state.stageW * 0.42, 178);
+      cursorDot.style.opacity = '1';
+      cursorRing.style.opacity = state.targetClarity > 0.82 ? '0.25' : '0.9';
+    } else if (e.buttons > 0 || e.pressure > 0) {
+      // 触摸滑动：探照光晕跟随指尖，同时允许水平轻扫微调晴度
+      dismissHint();
+      state.targetPeek = Math.min(state.stageW * 0.46, 188);
     }
-    ctx.strokeStyle = rgbStr(palette.accent, 0.78);
-    ctx.lineWidth = 1;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.stroke();
+  });
 
-    // 最右端记录仪朱砂笔尖 + 微弱呼吸光晕
-    const pulse = isStatic ? 0.5 : 0.5 + 0.5 * Math.sin(state.wavePhase * 1.9);
-    const haloR = 4.2 + pulse * 2.4;
-    const haloGrad = ctx.createRadialGradient(penX, penY, 0.6, penX, penY, haloR);
-    haloGrad.addColorStop(0, `rgba(193, 73, 59, ${(0.24 + pulse * 0.16).toFixed(3)})`);
-    haloGrad.addColorStop(1, 'rgba(193, 73, 59, 0)');
-    ctx.beginPath();
-    ctx.arc(penX, penY, haloR, 0, Math.PI * 2);
-    ctx.fillStyle = haloGrad;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(penX, penY, 2.1, 0, Math.PI * 2);
-    ctx.fillStyle = '#C1493B';
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(penX, penY, 0.85, 0, Math.PI * 2);
-    ctx.fillStyle = '#181817';
-    ctx.fill();
-  }
-
-  function startWaveLoop() {
-    if (prefersReducedMotion) {
-      drawPressureWaveFrame(true);
-      return;
+  stage.addEventListener('pointerdown', (e) => {
+    if (state.activeOverlay !== 'none') return;
+    dismissHint();
+    const rect = stage.getBoundingClientRect();
+    state.tx = e.clientX - rect.left;
+    state.ty = e.clientY - rect.top;
+    if (e.pointerType !== 'mouse') {
+      state.targetPeek = Math.min(state.stageW * 0.46, 188);
     }
-    if (waveRafId) return;
-    const tick = () => {
-      if (state.step !== 2) {
-        waveRafId = null;
-        return;
-      }
-      drawPressureWaveFrame(false);
-      waveRafId = window.requestAnimationFrame(tick);
-    };
-    waveRafId = window.requestAnimationFrame(tick);
-  }
+  });
 
-  function stopWaveLoop() {
-    if (waveRafId) {
-      window.cancelAnimationFrame(waveRafId);
-      waveRafId = null;
+  stage.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse') {
+      state.targetPeek = 0;
     }
+  });
+
+  stage.addEventListener('pointercancel', () => {
+    state.targetPeek = 0;
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    state.isPointerInside = false;
+    state.targetPeek = 0;
+    cursorDot.style.opacity = '0';
+    cursorRing.style.opacity = '0';
+  });
+
+  // 双击画幅：以点击处为圆心一键展开暖晴或回归雾雨
+  stage.addEventListener('dblclick', (e) => {
+    if (state.activeOverlay !== 'none') return;
+    dismissHint();
+    state.lastPoemBand = -1;
+    const rect = stage.getBoundingClientRect();
+    state.tx = e.clientX - rect.left;
+    state.ty = e.clientY - rect.top;
+    setTargetClarity(state.targetClarity < 0.5 ? 1 : 0);
+  });
+
+  /* ── 4 场景联动切换 ── */
+  function syncNoteCounter() {
+    noteCount.textContent = String(noteInput.value.length);
   }
 
-  // 步骤切换（带方向纸页转场 + Step 2 波形自动启停 + Step 4 出纸显影）
-  let printEndTimer = null;
-  function resetPostcardTilt() {
-    if (!el.postcardFrame) return;
-    el.postcardFrame.classList.remove('is-tilting');
-    el.postcardFrame.style.setProperty('--tilt-rx', '0deg');
-    el.postcardFrame.style.setProperty('--tilt-ry', '0deg');
-    el.postcardFrame.style.setProperty('--sheen-x', '0%');
-    el.postcardFrame.style.setProperty('--sheen-y', '0%');
-    el.postcardFrame.style.setProperty('--sheen-opacity', '0');
-  }
+  function applyScene(sceneId, shouldMoveClarity) {
+    const scene = SCENES[sceneId];
+    if (!scene) return;
+    state.activeScene = sceneId;
 
-  function goToStep(stepNum) {
-    const prevStep = state.step;
-    const isForward = stepNum >= prevStep;
-    state.step = stepNum;
-
-    el.panels.forEach((panel) => {
-      const panelStep = Number(panel.dataset.step);
-      const isTarget = panelStep === stepNum;
-      if (!isTarget) {
-        panel.dataset.exit = isForward ? 'left' : 'right';
-      } else {
-        delete panel.dataset.exit;
-      }
-      panel.classList.toggle('is-active', isTarget);
-      if (isTarget) {
-        panel.scrollTop = 0;
-      }
+    sceneTabs.forEach((btn) => {
+      const active = btn.dataset.scene === sceneId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
     });
 
-    if (stepNum === 2) {
-      startWaveLoop();
-    } else {
-      stopWaveLoop();
+    noteSceneTag.textContent = scene.label;
+    if (!state.userEditedNote) {
+      const idx = state.noteIndexByScene[sceneId] || 0;
+      noteInput.value = scene.notes[idx];
+      syncNoteCounter();
     }
 
-    if (printEndTimer) {
-      clearTimeout(printEndTimer);
-      printEndTimer = null;
-    }
-    if (stepNum === 4 && el.postcardSlotWrap) {
-      resetPostcardTilt();
-      el.postcardSlotWrap.classList.remove('is-printing');
-      if (!prefersReducedMotion) {
-        void el.postcardSlotWrap.offsetWidth;
-        el.postcardSlotWrap.classList.add('is-printing');
-        // 出纸动画落定后移除 is-printing，释放 .postcard-frame 的 3D 视差微倾变换
-        printEndTimer = setTimeout(() => {
-          el.postcardSlotWrap.classList.remove('is-printing');
-          printEndTimer = null;
-        }, 850);
-      }
-    } else {
-      resetPostcardTilt();
+    if (shouldMoveClarity) {
+      dismissHint();
+      state.lastPoemBand = -2; // 优先保留所选场景诗句，直到用户主动拨动游标
+      setPoemText(scene.poem);
+      state.tx = lerp(state.stageW * 0.5, state.stageW * 0.62, scene.clarity);
+      state.ty = lerp(state.stageH * 0.44, state.stageH * 0.34, scene.clarity);
+      setTargetClarity(scene.clarity);
     }
   }
 
-  // 短句随机切换（避免连续重复，点击时柔和墨迹淡入切换）
-  let quoteFadeTimer = null;
-  function pickRandomQuote(animate) {
-    let nextIdx = Math.floor(Math.random() * QUOTES.length);
-    if (nextIdx === state.quoteIndex) {
-      nextIdx = (nextIdx + 1) % QUOTES.length;
+  sceneTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyScene(btn.dataset.scene, true);
+    });
+  });
+
+  /* ── 底部精密游标滑轨交互（Pointer Capture + 键盘可访问） ── */
+  function updateDialFromClientX(clientX) {
+    state.lastPoemBand = -1;
+    const rect = dialTrack.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+    // 将遮罩展开圆心优雅锚定在画幅黄金视点偏上，使暖晴自天光处晕染而下
+    state.tx = lerp(state.stageW * 0.52, state.stageW * 0.62, ratio);
+    state.ty = lerp(state.stageH * 0.42, state.stageH * 0.34, ratio);
+    setTargetClarity(ratio);
+  }
+
+  dialTrack.addEventListener('pointerdown', (e) => {
+    dismissHint();
+    state.isDraggingDial = true;
+    dialTrack.classList.add('is-dragging');
+    dialTrack.setPointerCapture(e.pointerId);
+    updateDialFromClientX(e.clientX);
+  });
+
+  dialTrack.addEventListener('pointermove', (e) => {
+    if (!state.isDraggingDial) return;
+    updateDialFromClientX(e.clientX);
+  });
+
+  function endDialDrag(e) {
+    if (!state.isDraggingDial) return;
+    state.isDraggingDial = false;
+    dialTrack.classList.remove('is-dragging');
+    try {
+      dialTrack.releasePointerCapture(e.pointerId);
+    } catch (_) {
+      // ignore if already released
     }
-    state.quoteIndex = nextIdx;
+  }
 
-    if (!animate || prefersReducedMotion) {
-      if (quoteFadeTimer) {
-        clearTimeout(quoteFadeTimer);
-        quoteFadeTimer = null;
-      }
-      el.messageInput.classList.remove('is-ink-fading');
-      el.messageInput.value = QUOTES[nextIdx];
-      updateCharCounter();
-      return;
+  dialTrack.addEventListener('pointerup', endDialDrag);
+  dialTrack.addEventListener('pointercancel', endDialDrag);
+
+  dialTrack.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      dismissHint();
+      state.lastPoemBand = -1;
+      setTargetClarity(state.targetClarity + 0.1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      dismissHint();
+      state.lastPoemBand = -1;
+      setTargetClarity(state.targetClarity - 0.1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      dismissHint();
+      state.lastPoemBand = -1;
+      setTargetClarity(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      dismissHint();
+      state.lastPoemBand = -1;
+      setTargetClarity(1);
     }
+  });
 
-    if (quoteFadeTimer) clearTimeout(quoteFadeTimer);
-    el.messageInput.classList.add('is-ink-fading');
-    quoteFadeTimer = setTimeout(() => {
-      el.messageInput.value = QUOTES[nextIdx];
-      updateCharCounter();
-      el.messageInput.classList.remove('is-ink-fading');
-      quoteFadeTimer = null;
-    }, 130);
+  btnMist.addEventListener('click', () => {
+    dismissHint();
+    state.lastPoemBand = -1;
+    state.tx = state.stageW * 0.5;
+    state.ty = state.stageH * 0.44;
+    setTargetClarity(0);
+  });
+
+  btnClear.addEventListener('click', () => {
+    dismissHint();
+    state.lastPoemBand = -1;
+    state.tx = state.stageW * 0.62;
+    state.ty = state.stageH * 0.34;
+    setTargetClarity(1);
+  });
+
+  function formatTodayDate() {
+    const now = new Date();
+    return [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('.');
   }
 
-  function updateCharCounter() {
-    el.charCounter.textContent = `${el.messageInput.value.length} / 60`;
+  /* ── 移动端滚动锁 + visualViewport 软键盘防遮挡与回正（finesse-term） ── */
+  function lockBodyScroll() {
+    state.savedScrollY = window.scrollY || 0;
+    document.body.classList.add('is-sheet-open');
+    cursorDot.style.opacity = '0';
+    cursorRing.style.opacity = '0';
+    state.targetPeek = 0;
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    el.toast.textContent = msg;
-    el.toast.classList.add('is-visible');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.toast.classList.remove('is-visible');
-    }, 2200);
+  function unlockBodyScroll() {
+    document.body.classList.remove('is-sheet-open');
+    editorialFrame.classList.remove('is-kb-open');
+    document.documentElement.style.setProperty('--kb-offset', '0px');
+    document.documentElement.style.setProperty('--vv-height', '100dvh');
+    window.scrollTo(0, state.savedScrollY);
   }
 
-  // Canvas 工具：中英文安全换行与最大行数防溢出截断
-  function wrapCanvasText(ctx, text, maxWidth, maxLines) {
-    const clean = text.replace(/\s+/g, ' ').trim();
-    const lines = [];
-    let current = '';
+  function syncVisualViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const isKeyboardOpen = kbHeight > 80;
+    document.documentElement.style.setProperty('--kb-offset', isKeyboardOpen ? Math.round(kbHeight) + 'px' : '0px');
+    document.documentElement.style.setProperty('--vv-height', Math.round(vv.height) + 'px');
+    editorialFrame.classList.toggle('is-kb-open', isKeyboardOpen && state.activeOverlay === 'note');
 
-    for (let i = 0; i < clean.length; i++) {
-      const ch = clean[i];
-      const testLine = current + ch;
-      if (ctx.measureText(testLine).width > maxWidth && current.length > 0) {
-        lines.push(current);
-        current = ch;
-        if (lines.length === maxLines - 1) {
-          const rest = current + clean.slice(i + 1);
-          let finalLine = rest;
-          if (ctx.measureText(finalLine).width > maxWidth) {
-            while (finalLine.length > 1 && ctx.measureText(finalLine + '…').width > maxWidth) {
-              finalLine = finalLine.slice(0, -1);
-            }
-            finalLine += '…';
-          }
-          lines.push(finalLine);
-          return lines;
+    if (state.activeOverlay === 'note') {
+      if (isKeyboardOpen) {
+        const focused = document.activeElement;
+        if (focused === noteInput || focused === authorInput) {
+          requestAnimationFrame(() => {
+            focused.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          });
         }
       } else {
-        current = testLine;
+        window.scrollTo(0, 0);
       }
     }
-    if (current) lines.push(current);
-    return lines;
   }
 
-  function truncateSingleLine(ctx, text, maxWidth) {
-    let out = text.trim();
-    if (ctx.measureText(out).width <= maxWidth) return out;
-    while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
-      out = out.slice(0, -1);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVisualViewport);
+    window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  }
+
+  [noteInput, authorInput].forEach((el) => {
+    el.addEventListener('focus', () => {
+      setTimeout(syncVisualViewport, 120);
+    });
+    el.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.activeElement !== noteInput && document.activeElement !== authorInput) {
+          editorialFrame.classList.remove('is-kb-open');
+          document.documentElement.style.setProperty('--kb-offset', '0px');
+          document.documentElement.style.setProperty('--vv-height', '100dvh');
+          window.scrollTo(0, 0);
+        }
+      }, 120);
+    });
+  });
+
+  /* ── 计算第三幕成品明信片在暖调展桌上的 3:5 落定坐标（缩放约 78%，自动适配安全区） ── */
+  function getPostcardSettledRect() {
+    const fw = editorialFrame.clientWidth || 390;
+    const fh = editorialFrame.clientHeight || 844;
+    const baseTop = fh <= 700 ? 44 : 58;
+    const baseBottom = fh <= 700 ? 100 : 118;
+    const topPad = Math.max(baseTop, (deskArchiveTop.offsetHeight || 0) + 10);
+    const bottomPad = Math.max(baseBottom, (deskArchiveBottom.offsetHeight || 0) + 12);
+    const availH = Math.max(260, fh - topPad - bottomPad);
+    const maxW = fw * 0.78;
+    let w = Math.min(maxW, availH * 0.6);
+    let h = w / 0.6;
+    if (h > availH) {
+      h = availH;
+      w = h * 0.6;
     }
-    return out + '…';
+    const left = (fw - w) * 0.5;
+    const top = topPad + (availH - h) * 0.5;
+    return { left, top, width: w, height: h };
   }
 
-  // 生成 1080×1800 实体印刷质感竖版明信片（独立书店特刊插页风）
-  function renderPostcard() {
-    const canvas = el.postcardCanvas;
+  function applyPostcardSettledLayout() {
+    const rect = getPostcardSettledRect();
+    postcardPrintLayer.style.left = rect.left + 'px';
+    postcardPrintLayer.style.top = rect.top + 'px';
+    postcardPrintLayer.style.width = rect.width + 'px';
+    postcardPrintLayer.style.height = rect.height + 'px';
+  }
+
+  function decodeImageElement(imgEl, src) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const timer = setTimeout(done, 1500);
+      const finish = () => {
+        clearTimeout(timer);
+        done();
+      };
+      imgEl.onload = () => {
+        if (typeof imgEl.decode === 'function') {
+          imgEl.decode().then(finish, finish);
+        } else {
+          finish();
+        }
+      };
+      imgEl.onerror = finish;
+      imgEl.src = src;
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        if (typeof imgEl.decode === 'function') {
+          imgEl.decode().then(finish, finish);
+        } else {
+          finish();
+        }
+      }
+    });
+  }
+
+  /* ── 三幕统一空间编排：第一幕全屏水彩 → 第二幕全屏洗淡直写 → 第三幕先出图再缩放落桌 ── */
+  function enterLetterAct() {
+    if (state.isTransitioning || state.activeOverlay !== 'none') return;
+    dismissHint();
+
+    const scene = SCENES[state.activeScene];
+    noteSceneTag.textContent = scene.label;
+    noteClarityTag.textContent = '晴度 ' + String(Math.round(state.clarity * 100)).padStart(2, '0') + '%';
+    letterDateText.textContent = formatTodayDate() + ' · ISSUE 018';
+    if (!noteInput.value.trim()) {
+      const idx = state.noteIndexByScene[state.activeScene] || 0;
+      noteInput.value = scene.notes[idx];
+      syncNoteCounter();
+    }
+
+    state.isTransitioning = true;
+    state.activeOverlay = 'note';
+    editorialFrame.dataset.act = '2';
+    lockBodyScroll();
+
+    letterLayer.classList.add('is-active');
+    letterLayer.setAttribute('aria-hidden', 'false');
+    overlay.style.pointerEvents = 'none';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.inert = true;
+
+    if (window.gsap && !reducedMotion) {
+      gsap.killTweensOf([overlay, editorialScrim, stageWash, letterLayer, letterTopBar, letterPaperBody, letterProseTools, letterStampBar]);
+      gsap.set([letterTopBar, letterProseTools, letterStampBar], { opacity: 1, clearProps: 'transform' });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          state.isTransitioning = false;
+        }
+      });
+
+      tl.to(overlay, { opacity: 0, duration: 0.28, ease: 'power2.out' }, 0)
+        .to(editorialScrim, { opacity: 0, duration: 0.42, ease: 'power2.out' }, 0.02)
+        .to(stageWash, { opacity: 1, duration: 0.52, ease: 'power2.out' }, 0.04)
+        .fromTo(letterLayer, { opacity: 0 }, { opacity: 1, duration: 0.34, ease: 'power2.out' }, 0.1)
+        .fromTo(letterPaperBody, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out', clearProps: 'transform' }, 0.14)
+        .fromTo(letterTopBar, { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out', clearProps: 'transform' }, 0.18);
+    } else {
+      overlay.style.opacity = '0';
+      editorialScrim.style.opacity = '0';
+      stageWash.style.opacity = '1';
+      letterLayer.style.opacity = '1';
+      letterPaperBody.style.opacity = '1';
+      letterTopBar.style.opacity = '1';
+      state.isTransitioning = false;
+    }
+  }
+
+  function exitLetterToObserve() {
+    if (state.activeOverlay !== 'note' || state.isTransitioning) return;
+    state.isTransitioning = true;
+    noteInput.blur();
+    authorInput.blur();
+    editorialFrame.classList.remove('is-kb-open');
+
+    const finish = () => {
+      letterLayer.classList.remove('is-active');
+      letterLayer.setAttribute('aria-hidden', 'true');
+      editorialFrame.dataset.act = '1';
+      state.activeOverlay = 'none';
+      state.isTransitioning = false;
+      overlay.style.pointerEvents = '';
+      overlay.removeAttribute('aria-hidden');
+      overlay.inert = false;
+      unlockBodyScroll();
+    };
+
+    if (window.gsap && !reducedMotion) {
+      gsap.killTweensOf([overlay, editorialScrim, stageWash, letterLayer, letterPaperBody, letterTopBar]);
+      const tl = gsap.timeline({ onComplete: finish });
+      tl.to([letterPaperBody, letterTopBar], { opacity: 0, y: 12, duration: 0.24, ease: 'power2.in' }, 0)
+        .to(letterLayer, { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0.04)
+        .to(stageWash, { opacity: 0, duration: 0.38, ease: 'power2.out' }, 0.06)
+        .to(editorialScrim, { opacity: 1, duration: 0.38, ease: 'power2.out', clearProps: 'opacity' }, 0.08)
+        .to(overlay, { opacity: 1, duration: 0.34, ease: 'power2.out', clearProps: 'opacity' }, 0.18);
+    } else {
+      letterLayer.style.opacity = '0';
+      stageWash.style.opacity = '0';
+      editorialScrim.style.opacity = '1';
+      overlay.style.opacity = '1';
+      finish();
+    }
+  }
+
+  function stampToGalleryAct(baseUrl, stampedUrl) {
+    state.lastPostcardUrl = stampedUrl;
+    state.activeOverlay = 'postcard';
+    state.isTransitioning = true;
+    noteInput.blur();
+    authorInput.blur();
+    editorialFrame.classList.remove('is-kb-open');
+    editorialFrame.dataset.act = '3';
+
+    const fw = editorialFrame.clientWidth || 390;
+    const fh = editorialFrame.clientHeight || 844;
+    const target = getPostcardSettledRect();
+
+    // 动态计算 cover 满幅起始 scale 与居中位移，确保 Frame 0 100% 铺满视口、四周零露边
+    const startX = (fw * 0.5) - (target.left + target.width * 0.5);
+    const startY = (fh * 0.5) - (target.top + target.height * 0.5);
+    const startScale = Math.max(fw / target.width, fh / target.height) * 1.005;
+
+    postcardPrintLayer.classList.add('is-active');
+    postcardPrintLayer.classList.remove('is-settled');
+    postcardPrintLayer.setAttribute('aria-hidden', 'false');
+    postcardImg.classList.remove('is-revealed');
+    postcardBaseImg.style.opacity = '1';
+    deskArchiveTop.setAttribute('aria-hidden', 'false');
+    deskArchiveBottom.classList.add('is-active');
+    deskArchiveBottom.setAttribute('aria-hidden', 'false');
+
+    if (window.gsap && !reducedMotion) {
+      gsap.killTweensOf([
+        cottonSheet, letterLayer, postcardPrintLayer, cinnabarStamp,
+        postcardSheen, deskArchiveTop, deskArchiveBottom
+      ]);
+
+      // 容器直接锚定 3:5 落定盒尺寸，以 transform (x, y, scale) 驱动 GPU 满幅收束
+      gsap.set(postcardPrintLayer, {
+        left: target.left,
+        top: target.top,
+        width: target.width,
+        height: target.height,
+        x: startX,
+        y: startY,
+        scale: startScale,
+        borderRadius: 0,
+        opacity: 0,
+        boxShadow: '0 0 0 0 rgba(48, 42, 34, 0)'
+      });
+      gsap.set(cinnabarStamp, { opacity: 0, visibility: 'hidden', scale: 1.48, rotation: -4 });
+      gsap.set([deskArchiveTop, deskArchiveBottom], { visibility: 'visible', opacity: 0 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          postcardPrintLayer.classList.add('is-settled');
+          applyPostcardSettledLayout();
+          state.isTransitioning = false;
+        }
+      });
+
+      // 1) 无章底图以 cover 满幅态快速淡入接管整个视口（四周严禁提前露出展桌底色）
+      tl.to(postcardPrintLayer, {
+        opacity: 1,
+        duration: 0.11,
+        ease: 'power1.out'
+      }, 0)
+      .add(() => {
+        cottonSheet.style.visibility = 'hidden';
+        cottonSheet.style.opacity = '0';
+        letterLayer.classList.remove('is-active');
+        letterLayer.setAttribute('aria-hidden', 'true');
+      }, 0.11)
+      // 2) 由 GSAP 从 cover 满幅态平滑阻尼收束至展桌最终陈列态（scale: 1）
+      .to(postcardPrintLayer, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        borderRadius: 3,
+        boxShadow:
+          '0 22px 44px -10px rgba(48, 42, 34, 0.24), 0 6px 14px -3px rgba(48, 42, 34, 0.14), 0 0 0 0.5px rgba(48, 42, 34, 0.12)',
+        duration: 0.74,
+        ease: 'power3.out'
+      }, 0.12)
+      // 3) 纸页完全落定展桌后（0.86s），于印章坐标触发独立朱砂落章压印微动效（无 3D 陀螺仪）
+      .set(cinnabarStamp, { visibility: 'visible' }, 0.88)
+      .to(cinnabarStamp, {
+        opacity: 1,
+        scale: 1,
+        rotation: 0,
+        duration: 0.26,
+        ease: 'power3.out'
+      }, 0.88)
+      .to(postcardPrintLayer, {
+        y: 1.2,
+        duration: 0.06,
+        ease: 'power2.out'
+      }, 1.12)
+      .to(postcardPrintLayer, {
+        y: 0,
+        duration: 0.16,
+        ease: 'power2.out'
+      }, 1.18)
+      // 4) 落章定格瞬间零跳帧切换为像素 100% 对齐的带章终版 <img>，随后隐去临时印章与无章底图
+      .add(() => {
+        postcardImg.classList.add('is-revealed');
+        postcardBaseImg.style.opacity = '0';
+      }, 1.15)
+      .to(cinnabarStamp, {
+        opacity: 0,
+        duration: 0.14,
+        ease: 'power1.out',
+        onComplete: () => { cinnabarStamp.style.visibility = 'hidden'; }
+      }, 1.16)
+      // 5) 暖灰展桌上下刊号与轻盈操作栏浮现
+      .fromTo(
+        [deskArchiveTop, deskArchiveBottom],
+        { y: 8, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.38, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' },
+        0.78
+      );
+
+      // 纸面单次暖光轻扫（独立不阻塞用户长按保存与按钮操作）
+      gsap.timeline({ delay: 1.24 })
+        .fromTo(
+          postcardSheen,
+          { xPercent: -115, opacity: 0 },
+          { xPercent: 135, opacity: 1, duration: 0.9, ease: 'sine.inOut' }
+        )
+        .to(postcardSheen, { opacity: 0, duration: 0.24, ease: 'power1.out' }, 0.78);
+    } else {
+      cottonSheet.style.visibility = 'hidden';
+      cottonSheet.style.opacity = '0';
+      letterLayer.classList.remove('is-active');
+      letterLayer.setAttribute('aria-hidden', 'true');
+      applyPostcardSettledLayout();
+      postcardImg.classList.add('is-revealed');
+      postcardBaseImg.style.opacity = '0';
+      postcardPrintLayer.classList.add('is-settled');
+      postcardPrintLayer.style.opacity = '1';
+      deskArchiveTop.style.visibility = 'visible';
+      deskArchiveTop.style.opacity = '1';
+      deskArchiveBottom.style.visibility = 'visible';
+      deskArchiveBottom.style.opacity = '1';
+      state.isTransitioning = false;
+    }
+  }
+
+  function reobserveFromGallery() {
+    if (state.isTransitioning || state.activeOverlay !== 'postcard') return;
+    state.isTransitioning = true;
+
+    const finish = () => {
+      postcardPrintLayer.classList.remove('is-active', 'is-settled');
+      postcardPrintLayer.setAttribute('aria-hidden', 'true');
+      postcardPrintLayer.style.opacity = '0';
+      postcardPrintLayer.style.left = '';
+      postcardPrintLayer.style.top = '';
+      postcardPrintLayer.style.width = '';
+      postcardPrintLayer.style.height = '';
+      postcardPrintLayer.style.borderRadius = '';
+      postcardPrintLayer.style.boxShadow = '';
+      postcardPrintLayer.style.transform = '';
+      postcardImg.classList.remove('is-revealed');
+      postcardBaseImg.style.opacity = '';
+
+      deskArchiveTop.style.visibility = 'hidden';
+      deskArchiveTop.style.opacity = '0';
+      deskArchiveTop.setAttribute('aria-hidden', 'true');
+      deskArchiveBottom.classList.remove('is-active');
+      deskArchiveBottom.style.visibility = 'hidden';
+      deskArchiveBottom.style.opacity = '0';
+      deskArchiveBottom.setAttribute('aria-hidden', 'true');
+      cinnabarStamp.style.visibility = 'hidden';
+      cinnabarStamp.style.opacity = '0';
+
+      cottonSheet.style.visibility = '';
+      cottonSheet.style.opacity = '';
+      stageWash.style.opacity = '0';
+      editorialScrim.style.opacity = '';
+      editorialFrame.dataset.act = '1';
+      overlay.style.pointerEvents = '';
+      overlay.removeAttribute('aria-hidden');
+      overlay.inert = false;
+      state.activeOverlay = 'none';
+      state.isTransitioning = false;
+      unlockBodyScroll();
+    };
+
+    // 提前在底层准备好第一幕全屏画布
+    cottonSheet.style.visibility = 'visible';
+    cottonSheet.style.opacity = '1';
+    stageWash.style.opacity = '0';
+    editorialScrim.style.opacity = '1';
+    overlay.style.opacity = '1';
+
+    if (window.gsap && !reducedMotion) {
+      gsap.killTweensOf([postcardPrintLayer, postcardSheen, deskArchiveTop, deskArchiveBottom, cottonSheet, overlay]);
+      const tl = gsap.timeline({ onComplete: finish });
+      tl.to([deskArchiveTop, deskArchiveBottom], { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0)
+        .to(postcardPrintLayer, {
+          scale: 1.06,
+          opacity: 0,
+          duration: 0.36,
+          ease: 'power2.inOut'
+        }, 0.04);
+    } else {
+      finish();
+    }
+  }
+
+  /* ── 离屏 Canvas 1080×1800 高清典藏明信片渲染引擎 ── */
+  const NO_LINE_START_PUNCT = new Set(['，', '。', '！', '？', '、', '；', '：', '）', '》', '」', '』', '”', '’', '.', ',', '!', '?']);
+
+  // 防孤字中文换行：避免行首孤标点与末行仅剩 1~2 字的孤字悬挂
+  function wrapTextNoOrphan(ctx, rawText, maxWidth) {
+    const paragraphs = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+    const allLines = [];
+
+    paragraphs.forEach((para) => {
+      const chars = Array.from(para.trim());
+      if (!chars.length) return;
+      const lines = [];
+      let current = '';
+
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const test = current + ch;
+        if (ctx.measureText(test).width <= maxWidth || !current) {
+          current = test;
+        } else if (NO_LINE_START_PUNCT.has(ch)) {
+          current += ch;
+          lines.push(current);
+          current = '';
+        } else {
+          lines.push(current);
+          current = ch;
+        }
+      }
+      if (current) lines.push(current);
+
+      // 末行防孤字平衡：若末行 <= 2 字符且倒数第二行足够长，借调 1~2 字使版面匀称（且不把禁行首标点借到行首）
+      if (lines.length >= 2) {
+        const lastChars = Array.from(lines[lines.length - 1]);
+        const prevChars = Array.from(lines[lines.length - 2]);
+        if (lastChars.length <= 2 && prevChars.length >= 6) {
+          let shiftCount = Math.min(2, prevChars.length - 4);
+          while (shiftCount > 0 && NO_LINE_START_PUNCT.has(prevChars[prevChars.length - shiftCount])) {
+            shiftCount -= 1;
+          }
+          if (shiftCount > 0) {
+            const moved = prevChars.splice(prevChars.length - shiftCount, shiftCount);
+            lines[lines.length - 2] = prevChars.join('');
+            lines[lines.length - 1] = moved.join('') + lastChars.join('');
+          }
+        }
+      }
+
+      allLines.push(...lines);
+    });
+
+    return allLines;
+  }
+
+  function drawCoverImage(ctx, img, dx, dy, dw, dh) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const scale = Math.max(dw / iw, dh / ih);
+    const sw = dw / scale;
+    const sh = dh / scale;
+    const sx = (iw - sw) * 0.5;
+    const sy = (ih - sh) * 0.5;
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  }
+
+  // 矢量朱砂「人文气象」方印（传统竖排自右向左：人文 / 气象）
+  function drawCinnabarSeal(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const red = '#B43828';
+    ctx.fillStyle = 'rgba(180, 56, 40, 0.08)';
+    ctx.strokeStyle = red;
+    ctx.lineWidth = 4.5;
+
+    const r = 8;
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    ctx.lineTo(size - r, 0);
+    ctx.quadraticCurveTo(size, 0, size, r);
+    ctx.lineTo(size, size - r);
+    ctx.quadraticCurveTo(size, size, size - r, size);
+    ctx.lineTo(r, size);
+    ctx.quadraticCurveTo(0, size, 0, size - r);
+    ctx.lineTo(0, r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 内细框
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(7, 7, size - 14, size - 14);
+
+    ctx.fillStyle = red;
+    ctx.font = '600 32px "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const q1 = size * 0.30;
+    const q3 = size * 0.70;
+    // 传统印章顺序：右列「人文」、左列「气象」
+    ctx.fillText('人', q3, q1 + 1);
+    ctx.fillText('文', q3, q3 + 1);
+    ctx.fillText('气', q1, q1 + 1);
+    ctx.fillText('象', q1, q3 + 1);
+
+    ctx.restore();
+  }
+
+  function renderPostcardPair() {
+    const W = 1080;
+    const H = 1800;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
 
-    const val = state.targetValue;
-    const norm = val / 100;
-    const palette = getInterpolatedPalette(state.scenario, val);
-    const metrics = getWeatherMetrics(state.scenario, val);
-    const rawNickname = el.nicknameInput.value.trim() || '青年观测员';
-    const rawMessage = el.messageInput.value.trim() || QUOTES[0];
+    const c = clamp(state.clarity, 0, 1);
+    const scene = SCENES[state.activeScene];
+    const pressure = lerp(1004.2, 1018.6, c).toFixed(1);
+    const humidity = Math.round(lerp(88, 52, c));
+    const visibility = lerp(1.4, 12.0, c).toFixed(1);
+    const pct = String(Math.round(c * 100)).padStart(2, '0');
+    const band = c < 0.34 ? 0 : (c < 0.68 ? 1 : 2);
+    const weatherTitle = BADGES[band];
 
-    const serifStack = '"Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif';
-    const sansStack = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-    const monoStack = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    const now = new Date();
+    const dateStr = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('.');
 
-    const inkColor = '#181817';
-    const inkMuted = '#6d675e';
-    const lineStrong = 'rgba(24, 24, 23, 0.34)';
-    const lineLight = 'rgba(24, 24, 23, 0.14)';
-
-    ctx.clearRect(0, 0, W, H);
-
-    // 1. 温润纸感底色 + 顶部极淡印刷色温带
-    ctx.fillStyle = rgbStr(palette.paper);
+    // 1. 全幅实时三帧水彩画芯（满幅 1080×1800 不截断，与第二幕全屏洗淡视觉同源）
+    const fallbackGrad = ctx.createLinearGradient(0, 0, 0, H);
+    fallbackGrad.addColorStop(0, c > 0.5 ? '#C8B99D' : '#3C4E5E');
+    fallbackGrad.addColorStop(1, c > 0.5 ? '#E6D4B4' : '#65798A');
+    ctx.fillStyle = fallbackGrad;
     ctx.fillRect(0, 0, W, H);
 
-    const topWash = ctx.createLinearGradient(0, 0, 0, 360);
-    topWash.addColorStop(0, rgbStr(palette.wash1, 0.16));
-    topWash.addColorStop(1, rgbStr(palette.paper, 0));
-    ctx.fillStyle = topWash;
-    ctx.fillRect(0, 0, W, 360);
+    // 按实时晴度平滑融合 frame_01 / frame_14 / frame_28
+    ctx.globalAlpha = 1;
+    drawCoverImage(ctx, artFrames.mist, 0, 0, W, H);
 
-    // 轻量纸张纤维颗粒（确定性伪随机点，零卡顿）
-    ctx.fillStyle = 'rgba(24, 24, 23, 0.028)';
-    for (let i = 0; i < 1200; i++) {
-      const gx = (i * 223 + 17) % W;
-      const gy = (i * 389 + 53) % H;
-      const gw = (i % 3) === 0 ? 2 : 1;
-      ctx.fillRect(gx, gy, gw, 1);
+    const midAlpha = Math.sin(c * Math.PI) * 0.65;
+    if (midAlpha > 0.01) {
+      ctx.globalAlpha = midAlpha;
+      drawCoverImage(ctx, artFrames.mid, 0, 0, W, H);
     }
 
-    // 2. 实体明信片双层细线印刷外框
-    ctx.strokeStyle = 'rgba(24, 24, 23, 0.72)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(52, 52, W - 104, H - 104);
+    if (c > 0.01) {
+      ctx.globalAlpha = c;
+      drawCoverImage(ctx, artFrames.clear, 0, 0, W, H);
+    }
 
-    ctx.strokeStyle = lineLight;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(64, 64, W - 128, H - 128);
+    // 暖晴斜照微光
+    if (c > 0.18) {
+      ctx.globalAlpha = clamp((c - 0.18) / 0.82, 0, 1) * 0.34;
+      const sunGrad = ctx.createLinearGradient(0, 0, W * 0.85, H * 0.65);
+      sunGrad.addColorStop(0, 'rgba(255, 246, 222, 0.72)');
+      sunGrad.addColorStop(0.45, 'rgba(255, 232, 185, 0.22)');
+      sunGrad.addColorStop(1, 'rgba(255, 232, 185, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
 
-    // 3. 上部杂志刊头（内容区统一对齐 marginX = 110，宽 860）
-    const marginX = 110;
-    const contentW = W - marginX * 2;
-    ctx.textBaseline = 'middle';
+    // 2. 全屏纵向平滑半透棉纸洗淡滤幕（顶部轻透 16% → 中下部平滑递增至 86% 暖棉纸）
+    ctx.globalAlpha = 1;
+    const washGrad = ctx.createLinearGradient(0, 0, 0, H);
+    washGrad.addColorStop(0, 'rgba(244, 241, 233, 0.16)');
+    washGrad.addColorStop(0.18, 'rgba(244, 241, 233, 0.24)');
+    washGrad.addColorStop(0.35, 'rgba(244, 241, 233, 0.48)');
+    washGrad.addColorStop(0.49, 'rgba(244, 241, 233, 0.78)');
+    washGrad.addColorStop(0.68, 'rgba(244, 241, 233, 0.84)');
+    washGrad.addColorStop(1, 'rgba(244, 241, 233, 0.88)');
+    ctx.fillStyle = washGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 细微棉纸纤维点阵（确定性分布，零外部纹理）
+    ctx.fillStyle = 'rgba(26, 23, 20, 0.036)';
+    for (let i = 0; i < 420; i++) {
+      const px = (i * 197 + 53) % W;
+      const py = (i * 331 + 97) % H;
+      ctx.fillRect(px, py, (i % 2) + 1, 1);
+    }
+
+    // 顶部轻微护读渐层 + 刊头信息
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 150);
+    topGrad.addColorStop(0, 'rgba(22, 24, 26, 0.40)');
+    topGrad.addColorStop(1, 'rgba(22, 24, 26, 0)');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, W, 150);
+
+    ctx.fillStyle = 'rgba(250, 246, 238, 0.90)';
+    ctx.font = '500 22px "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
     ctx.textAlign = 'left';
-    ctx.font = `500 24px ${monoStack}`;
-    ctx.fillStyle = inkColor;
-    ctx.fillText('SIT · 青年情绪气象台', marginX, 118);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NO. 018 · YOUTH WEATHER OBSERVATORY', 72, 74);
 
     ctx.textAlign = 'right';
-    ctx.font = `400 21px ${monoStack}`;
-    ctx.fillStyle = inkMuted;
-    ctx.fillText(state.dateInfo.serial, W - marginX, 118);
+    ctx.fillText('30.84°N 121.51°E', W - 72, 74);
 
-    // 刊头双线（上细下更细，书刊感）
-    ctx.beginPath();
-    ctx.moveTo(marginX, 150);
-    ctx.lineTo(W - marginX, 150);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = inkColor;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(marginX, 157);
-    ctx.lineTo(W - marginX, 157);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = lineLight;
-    ctx.stroke();
-
-    // 4. 顶部核心画芯区：860×860 全宽 1:1 铺满（零左右白边，无叠字，居中叠加动态指针）
-    const artX = marginX;
-    const artY = 176;
-    const artW = contentW;
-    const artH = contentW;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(artX, artY, artW, artH);
-    ctx.clip();
-
-    if (dialAsset.loaded && dialAsset.img.naturalWidth > 0) {
-      ctx.drawImage(dialAsset.img, artX, artY, artW, artH);
-    } else {
-      ctx.fillStyle = '#efe9dc';
-      ctx.fillRect(artX, artY, artW, artH);
-    }
-
-    // 叠加与当前状态一致的暗墨/青铜气象指针（0°~120°）
-    const needleDeg = computeNeedleDeg(state.scenario, val);
-    const dialCx = artX + artW / 2;
-    const dialCy = artY + artH / 2;
-    ctx.save();
-    ctx.translate(dialCx, dialCy);
-    ctx.rotate((needleDeg * Math.PI) / 180);
-
-    // 指针主杆
-    ctx.beginPath();
-    ctx.moveTo(0, 92);
-    ctx.lineTo(0, -292);
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#241e18';
-    ctx.stroke();
-
-    // 青铜箭头针尖
-    ctx.beginPath();
-    ctx.moveTo(0, -318);
-    ctx.lineTo(-10, -274);
-    ctx.lineTo(0, -284);
-    ctx.lineTo(10, -274);
-    ctx.closePath();
-    ctx.fillStyle = '#7a5333';
-    ctx.fill();
-
-    // 尾部平衡环
-    ctx.beginPath();
-    ctx.arc(0, 92, 9, 0, Math.PI * 2);
-    ctx.lineWidth = 3.2;
-    ctx.strokeStyle = '#241e18';
-    ctx.stroke();
-
-    // 中心轴帽
-    ctx.beginPath();
-    ctx.arc(0, 0, 17, 0, Math.PI * 2);
-    ctx.fillStyle = '#f6f2ea';
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#241e18';
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 7, 0, Math.PI * 2);
-    ctx.fillStyle = '#7a5333';
-    ctx.fill();
-    ctx.restore();
-
-    ctx.restore();
-
-    // 罗盘画芯 1.5px 精致外框（不叠任何文字）
-    ctx.strokeStyle = 'rgba(36, 32, 27, 0.42)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(artX, artY, artW, artH);
-
-    // 5. 气象大标题 + 下方干净场景微标与右侧气象态细线标签
+    // 3. 情绪主标题 + 场景晴度注脚（源自 offscreen-editorial.html 纸媒层级）
+    const titleY = 964;
+    ctx.fillStyle = '#1A1714';
+    ctx.font = '600 52px "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif';
     ctx.textAlign = 'left';
-    ctx.font = `600 54px ${serifStack}`;
-    ctx.fillStyle = inkColor;
-    ctx.fillText(metrics.headline, marginX, 1088);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(weatherTitle, 72, titleY);
 
-    // 场景微标移至插图下方副标行，与英文副标/频率自然并排
-    ctx.font = `500 20px ${sansStack}`;
-    ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillText(`${metrics.scenarioLabel}  ·  ${metrics.enSub}  ·  ${metrics.freq} Hz`, marginX, 1138);
+    const metaText = scene.label + ' · 晴度 ' + pct + '%';
+    ctx.font = '500 24px "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+    ctx.fillStyle = '#524C44';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(metaText, W - 72, titleY - 6);
 
-    // 右侧气象态直角框
-    const tagW = 160;
-    const tagH = 42;
-    const tagX = W - marginX - tagW;
-    const tagY = 1068;
-    ctx.fillStyle = rgbStr(palette.accent, 0.08);
-    ctx.fillRect(tagX, tagY, tagW, tagH);
-    ctx.strokeStyle = rgbStr(palette.accent);
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(tagX, tagY, tagW, tagH);
-
-    ctx.textAlign = 'center';
-    ctx.font = `500 21px ${sansStack}`;
-    ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillText(metrics.regime, tagX + tagW / 2, tagY + tagH / 2 + 1);
-
-    // 6. 书籍三线表气象指标区
-    const tableY = 1176;
-    const tableH = 96;
+    const metaW = ctx.measureText(metaText).width;
+    ctx.fillStyle = '#A8331F';
     ctx.beginPath();
-    ctx.moveTo(marginX, tableY);
-    ctx.lineTo(W - marginX, tableY);
+    ctx.arc(W - 72 - metaW - 18, titleY - 14, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. 1px 墨色主标尺 + 实时气象读数三联
+    const teleY = 1008;
+    ctx.strokeStyle = '#1A1714';
     ctx.lineWidth = 2;
-    ctx.strokeStyle = inkColor;
-    ctx.stroke();
-
     ctx.beginPath();
-    ctx.moveTo(marginX, tableY + tableH);
-    ctx.lineTo(W - marginX, tableY + tableH);
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = lineStrong;
+    ctx.moveTo(72, teleY);
+    ctx.lineTo(W - 72, teleY);
     ctx.stroke();
 
-    const cols = [
-      { label: '气 压', value: `${metrics.pressure} hPa` },
-      { label: '能见度', value: `${metrics.visibility} km` },
-      { label: '晴空指数', value: `${metrics.clarity}%` }
+    const metrics = [
+      { label: '气压 hPa', value: pressure },
+      { label: '湿度 RH', value: humidity + '%' },
+      { label: '能见度 VIS', value: visibility + ' km' }
     ];
-    const colW = contentW / 3;
-    cols.forEach((col, idx) => {
-      const colCx = marginX + colW * idx + colW / 2;
+    const colW = (W - 144) / 3;
+    metrics.forEach((m, idx) => {
+      const mx = 72 + idx * colW;
       if (idx > 0) {
+        ctx.strokeStyle = 'rgba(26, 23, 20, 0.22)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(marginX + colW * idx, tableY + 18);
-        ctx.lineTo(marginX + colW * idx, tableY + tableH - 18);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = lineLight;
+        ctx.moveTo(mx - 16, teleY + 22);
+        ctx.lineTo(mx - 16, teleY + 96);
         ctx.stroke();
       }
-      ctx.textAlign = 'center';
-      ctx.font = `400 19px ${sansStack}`;
-      ctx.fillStyle = inkMuted;
-      ctx.fillText(col.label, colCx, tableY + 30);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#524C44';
+      ctx.font = '500 20px "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+      ctx.fillText(m.label, mx, teleY + 44);
 
-      ctx.font = `600 27px ${monoStack}`;
-      ctx.fillStyle = inkColor;
-      ctx.fillText(col.value, colCx, tableY + 67);
+      ctx.fillStyle = '#1A1714';
+      ctx.font = '600 32px "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+      ctx.fillText(m.value, mx, teleY + 86);
     });
 
-    // 7. 下部衬线寄语引用区（左 4px 强调色竖线 + 3行防溢出）
-    ctx.font = `400 34px ${serifStack}`;
-    const wrappedLines = wrapCanvasText(ctx, rawMessage, contentW - 36, 3);
-    const quoteTopY = 1330;
-    const lineH = 52;
-    const blockH = Math.max(1, wrappedLines.length) * lineH;
-
-    ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillRect(marginX, quoteTopY - 20, 4, blockH + 6);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = inkColor;
-    wrappedLines.forEach((line, i) => {
-      ctx.fillText(line, marginX + 26, quoteTopY + i * lineH);
-    });
-
-    // 8. 观测员署名与日期（长昵称防溢出）
-    ctx.textAlign = 'right';
-    ctx.font = `500 25px ${serifStack}`;
-    ctx.fillStyle = inkColor;
-    const safeNick = truncateSingleLine(ctx, `—— ${rawNickname}`, 520);
-    ctx.fillText(safeNick, W - marginX, 1506);
-
-    ctx.font = `400 19px ${monoStack}`;
-    ctx.fillStyle = inkMuted;
-    ctx.fillText(state.dateInfo.displayDot, W - marginX, 1542);
-
-    // 9. 底部印刷落款与饱满实色朱砂红印章
-    ctx.beginPath();
-    ctx.moveTo(marginX, 1574);
-    ctx.lineTo(W - marginX, 1574);
+    ctx.strokeStyle = 'rgba(26, 23, 20, 0.22)';
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = lineStrong;
+    ctx.beginPath();
+    ctx.moveTo(72, teleY + 116);
+    ctx.lineTo(W - 72, teleY + 116);
     ctx.stroke();
 
+    // 5. 防孤字排版的裸纸正文附言
+    const rawNote = noteInput.value.trim() || scene.notes[0];
+    ctx.fillStyle = '#1A1714';
+    ctx.font = '400 38px "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif';
     ctx.textAlign = 'left';
-    ctx.font = `500 27px ${serifStack}`;
-    ctx.fillStyle = inkColor;
-    ctx.fillText('上海应用技术大学 · 人文学院', marginX, 1628);
+    ctx.textBaseline = 'top';
 
-    ctx.font = `500 20px ${monoStack}`;
-    ctx.fillStyle = rgbStr(palette.accent);
-    ctx.fillText('SIT · 青年情绪气象台', marginX, 1670);
+    const wrapped = wrapTextNoOrphan(ctx, rawNote, W - 144);
+    const maxLines = 4;
+    const displayLines = wrapped.slice(0, maxLines);
+    displayLines.forEach((line, idx) => {
+      ctx.fillText(line, 72, 1188 + idx * 66);
+    });
 
-    // 右下角饱满实色朱砂红（#C1493B）印泥质感印章「人文气象」
-    const stampSize = 104;
-    const stampX = W - marginX - stampSize;
-    const stampY = 1598;
-    const vermilion = '#C1493B';
-    const sealInkPaper = '#F6F2EA';
-    ctx.save();
-    ctx.translate(stampX + stampSize / 2, stampY + stampSize / 2);
-    ctx.rotate(-0.04);
-
-    const half = stampSize / 2;
-    // 饱满实色朱砂印底
-    ctx.fillStyle = vermilion;
+    // 6. 底部署名、日期、学院落款与矢量朱砂方印
+    const footY = 1582;
+    ctx.strokeStyle = 'rgba(26, 23, 20, 0.22)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(-half, -half, stampSize, stampSize, 6);
-    ctx.fill();
-
-    // 清晰暖米白内框
-    ctx.strokeStyle = sealInkPaper;
-    ctx.lineWidth = 2.6;
-    ctx.strokeRect(-half + 8, -half + 8, stampSize - 16, stampSize - 16);
-
-    // 竖向中缝细线
-    ctx.beginPath();
-    ctx.moveTo(0, -half + 12);
-    ctx.lineTo(0, half - 12);
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = 'rgba(246, 242, 234, 0.62)';
+    ctx.moveTo(72, footY - 30);
+    ctx.lineTo(W - 72, footY - 30);
     ctx.stroke();
 
-    // 传统右起竖排 2×2 清晰篆刻字：人文 / 气象
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 31px ${serifStack}`;
-    ctx.fillStyle = sealInkPaper;
-    ctx.fillText('人', 21, -18);
-    ctx.fillText('文', 21, 20);
-    ctx.fillText('气', -21, -18);
-    ctx.fillText('象', -21, 20);
-    ctx.restore();
+    const author = (authorInput.value || '').trim() || '青年观测员';
+    ctx.fillStyle = '#1A1714';
+    ctx.font = '500 30px "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('—— ' + author, 72, footY + 22);
 
-    // 导出真实 <img> DataURL（支持微信长按保存，容错本地 file:// 安全限制）
-    try {
-      state.postcardDataUrl = canvas.toDataURL('image/png');
-      el.postcardImage.src = state.postcardDataUrl;
-    } catch (err) {
-      state.postcardDataUrl = '';
-      showToast('请通过本地服务打开以导出明信片');
-    }
+    ctx.fillStyle = '#524C44';
+    ctx.font = '500 22px "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+    ctx.fillText(dateStr + '  ·  COTTON PAPER EDITION', 72, footY + 68);
+
+    ctx.fillStyle = '#3D3831';
+    ctx.font = '400 24px "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif';
+    ctx.fillText('上海应用技术大学 · 人文学院', 72, footY + 112);
+
+    // 先导出无章底图，再在同一坐标落印导出带章终版图，保证两图 100% 像素坐标一致
+    const baseUrl = canvas.toDataURL('image/png');
+
+    // 矢量朱砂「人文气象」方印
+    drawCinnabarSeal(ctx, W - 72 - 112, footY + 2, 112);
+
+    const stampedUrl = canvas.toDataURL('image/png');
+    return { baseUrl, stampedUrl };
   }
 
-  let saveHintTimer = null;
-  function downloadPostcard() {
-    if (!state.postcardDataUrl) return;
-    const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
-    if (isWeChat) {
-      showToast('请直接长按上方明信片，选择「保存图片」');
-      if (el.postcardFrame) {
-        el.postcardFrame.classList.remove('is-save-hint');
-        void el.postcardFrame.offsetWidth;
-        el.postcardFrame.classList.add('is-save-hint');
-        clearTimeout(saveHintTimer);
-        saveHintTimer = setTimeout(() => {
-          el.postcardFrame.classList.remove('is-save-hint');
-        }, 1400);
-      }
-      return;
+  /* ── 三幕事件绑定 ── */
+  btnOpenNote.addEventListener('click', enterLetterAct);
+  btnCloseNote.addEventListener('click', exitLetterToObserve);
+
+  noteInput.addEventListener('input', () => {
+    state.userEditedNote = true;
+    syncNoteCounter();
+  });
+
+  btnShuffleNote.addEventListener('click', () => {
+    const scene = SCENES[state.activeScene];
+    const nextIdx = ((state.noteIndexByScene[state.activeScene] || 0) + 1) % scene.notes.length;
+    state.noteIndexByScene[state.activeScene] = nextIdx;
+    noteInput.value = scene.notes[nextIdx];
+    state.userEditedNote = false;
+    syncNoteCounter();
+  });
+
+  btnStamp.addEventListener('click', async () => {
+    if (state.isTransitioning || state.activeOverlay !== 'note') return;
+    state.isTransitioning = true;
+    try {
+      await Promise.race([
+        artFramesReady,
+        new Promise((resolve) => setTimeout(resolve, 1500))
+      ]);
+      const { baseUrl, stampedUrl } = renderPostcardPair();
+      await Promise.all([
+        decodeImageElement(postcardBaseImg, baseUrl),
+        decodeImageElement(postcardImg, stampedUrl)
+      ]);
+      stampToGalleryAct(baseUrl, stampedUrl);
+    } catch (_) {
+      state.isTransitioning = false;
     }
+  });
+
+  btnReobserve.addEventListener('click', reobserveFromGallery);
+
+  btnDownload.addEventListener('click', () => {
+    if (!state.lastPostcardUrl) return;
+    const now = new Date();
+    const ymd = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('');
     const link = document.createElement('a');
-    link.href = state.postcardDataUrl;
-    link.download = `青年情绪气象明信片_${state.dateInfo.fileStamp}.png`;
+    link.href = state.lastPostcardUrl;
+    link.download = `青年情绪气象台-${ymd}.png`;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
-    showToast('已开始下载，微信内也可长按图片保存');
+    link.remove();
+  });
+
+  // 裸棉纸与展桌防滚动穿透守卫（允许 textarea 与 .letter-paper-scroll 自身滚动）
+  [letterLayer, postcardPrintLayer].forEach((layer) => {
+    layer.addEventListener('touchmove', (e) => {
+      const target = e.target;
+      if (target && target.tagName === 'TEXTAREA' && target.scrollHeight > target.clientHeight) {
+        return;
+      }
+      const scroller = target && target.closest ? target.closest('.letter-paper-scroll') : null;
+      if (!scroller || scroller.scrollHeight <= scroller.clientHeight) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.activeOverlay === 'note') exitLetterToObserve();
+      else if (state.activeOverlay === 'postcard') reobserveFromGallery();
+    }
+  });
+
+  /* ── GSAP 出版物节奏开场演出（复刻并升维 studio-quiet-luxury.html） ── */
+  function runEntranceChoreography() {
+    if (!window.gsap || reducedMotion) return;
+
+    state.entranceScale = 1.07;
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    tl.to(state, { entranceScale: 1, duration: 1.35, ease: 'power2.out' }, 0)
+      .from('#layerMist', { opacity: 0.72, duration: 1.35, ease: 'power2.out' }, 0)
+      .from('#topRule', { scaleX: 0, duration: 0.85 }, 0.15)
+      .from('.masthead-row span', { opacity: 0, y: 10, duration: 0.65, stagger: 0.1 }, 0.22)
+      .from('#heroKicker', { opacity: 0, y: 14, duration: 0.7 }, 0.36)
+      .from('.title-line', { opacity: 0, y: 28, duration: 0.9, stagger: 0.12 }, 0.44)
+      .from('#weatherBadge', { opacity: 0, y: 12, duration: 0.65 }, 0.72)
+      .from('#editorialFooter', { opacity: 0, y: 22, duration: 0.85 }, 0.68)
+      .from('#stageHint', { opacity: 0, scale: 0.92, duration: 0.7 }, 1.05);
+
+    // 开场尾声：克制的“晨光试探”遮罩呼吸，不越权改变终态，提示纸面可交互
+    const demo = { r: 0 };
+    tl.to(demo, {
+      r: 130,
+      duration: 0.95,
+      ease: 'sine.inOut',
+      onUpdate: () => {
+        if (!state.isPointerInside && !state.hasInteracted) {
+          state.targetPeek = demo.r;
+        }
+      }
+    }, 1.15)
+    .to(demo, {
+      r: 0,
+      duration: 0.9,
+      ease: 'sine.inOut',
+      onUpdate: () => {
+        if (!state.isPointerInside && !state.hasInteracted) {
+          state.targetPeek = demo.r;
+        }
+      }
+    }, 2.15);
   }
 
-  // 事件绑定
-  function bindEvents() {
-    el.startObserveBtn.addEventListener('click', () => goToStep(2));
-
-    document.querySelectorAll('[data-goto]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        goToStep(Number(btn.dataset.goto));
-      });
-    });
-
-    el.scenarioBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.scenario = btn.dataset.scenario;
-        el.scenarioBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-selected', active);
-          b.setAttribute('aria-checked', String(active));
-        });
-        state.targetNeedleAngle = computeNeedleDeg(state.scenario, state.targetValue);
-        state.targetArcAngle = computeArcDeg(state.scenario, state.targetValue);
-        applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
-        scheduleSmoothTransition();
-      });
-    });
-
-    el.weatherSlider.addEventListener('input', (e) => {
-      state.targetValue = Number(e.target.value);
-      state.targetNeedleAngle = computeNeedleDeg(state.scenario, state.targetValue);
-      state.targetArcAngle = computeArcDeg(state.scenario, state.targetValue);
-      scheduleSmoothTransition();
-    });
-
-    el.messageInput.addEventListener('input', updateCharCounter);
-    el.shuffleQuoteBtn.addEventListener('click', () => pickRandomQuote(true));
-
-    el.generatePostcardBtn.addEventListener('click', () => {
-      renderPostcard();
-      goToStep(4);
-    });
-
-    el.downloadBtn.addEventListener('click', downloadPostcard);
-
-    // Step 4 实体纸卡 3D 微倾 + 特种纸扫光（触摸全 passive，不拦截微信长按保存）
-    if (el.postcardFrame && !prefersReducedMotion) {
-      const applyPostcardTilt = (clientX, clientY, maxTiltX, maxTiltY) => {
-        if (state.step !== 4) return;
-        if (el.postcardSlotWrap && el.postcardSlotWrap.classList.contains('is-printing')) return;
-        const rect = el.postcardFrame.getBoundingClientRect();
-        if (rect.width < 10 || rect.height < 10) return;
-        const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
-        const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
-        el.postcardFrame.classList.add('is-tilting');
-        el.postcardFrame.style.setProperty('--tilt-rx', `${(-ny * maxTiltX).toFixed(2)}deg`);
-        el.postcardFrame.style.setProperty('--tilt-ry', `${(nx * maxTiltY).toFixed(2)}deg`);
-        el.postcardFrame.style.setProperty('--sheen-x', `${(nx * 24).toFixed(1)}%`);
-        el.postcardFrame.style.setProperty('--sheen-y', `${(ny * 16).toFixed(1)}%`);
-        el.postcardFrame.style.setProperty('--sheen-opacity', '1');
-      };
-
-      el.postcardFrame.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
-        applyPostcardTilt(e.clientX, e.clientY, 4.8, 5.2);
-      });
-
-      el.postcardFrame.addEventListener('pointerleave', resetPostcardTilt);
-      el.postcardFrame.addEventListener('pointercancel', resetPostcardTilt);
-
-      const handleTouchTilt = (e) => {
-        if (e.touches.length !== 1) return;
-        applyPostcardTilt(e.touches[0].clientX, e.touches[0].clientY, 6, 6);
-      };
-      el.postcardFrame.addEventListener('touchstart', handleTouchTilt, { passive: true });
-      el.postcardFrame.addEventListener('touchmove', handleTouchTilt, { passive: true });
-      el.postcardFrame.addEventListener('touchend', resetPostcardTilt, { passive: true });
-      el.postcardFrame.addEventListener('touchcancel', resetPostcardTilt, { passive: true });
-    }
-
-    el.restartBtn.addEventListener('click', () => {
-      state.scenario = 'ddl';
-      state.targetValue = 55;
-      state.currentValue = 55;
-      state.needleAngle = computeNeedleDeg('ddl', 55);
-      state.targetNeedleAngle = state.needleAngle;
-      state.arcAngle = computeArcDeg('ddl', 55);
-      state.targetArcAngle = state.arcAngle;
-      state.arcVelocity = 0;
-      el.weatherSlider.value = '55';
-      el.scenarioBtns.forEach((b) => {
-        const active = b.dataset.scenario === 'ddl';
-        b.classList.toggle('is-selected', active);
-        b.setAttribute('aria-checked', String(active));
-      });
-      el.nicknameInput.value = '';
-      pickRandomQuote(false);
-      applyVisualState(55, state.needleAngle, state.arcAngle);
-      goToStep(1);
-    });
-  }
-
-  // 初始化入口
-  function init() {
-    if (el.coverDialImg) {
-      el.coverDialImg.src = DIAL_SRC;
-    }
-    el.serialCode.textContent = state.dateInfo.serial;
-    el.todayDateDisplay.textContent = state.dateInfo.displayZh;
-    if (el.btnDateDisplay) {
-      el.btnDateDisplay.textContent = state.dateInfo.displayZh;
-    }
-    state.needleAngle = computeNeedleDeg(state.scenario, state.currentValue);
-    state.targetNeedleAngle = state.needleAngle;
-    state.arcAngle = computeArcDeg(state.scenario, state.currentValue);
-    state.targetArcAngle = state.arcAngle;
-    pickRandomQuote(false);
-    applyVisualState(state.currentValue, state.needleAngle, state.arcAngle);
-    bindEvents();
-  }
-
-  init();
+  /* ── 初始化与窗口尺寸同步 ── */
+  measureStage();
+  window.addEventListener('resize', measureStage);
+  applyScene('sprint', false);
+  syncControlsUI(0);
+  renderVisuals();
+  runEntranceChoreography();
+  requestAnimationFrame(tick);
 })();
